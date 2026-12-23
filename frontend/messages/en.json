@@ -487,13 +487,15 @@
     "listLabel": "List",
     "lists": {
       "new": "Matching",
+      "scored": "Scored",
       "skipped": "Skipped",
       "filtered": "Filtered out"
     },
     "empty": {
       "new": "Nothing suitable yet. Widen the radius or add more job titles.",
       "skipped": "You have not skipped anything.",
-      "filtered": "Nothing was filtered out."
+      "filtered": "Nothing was filtered out.",
+      "scored": "No scores yet. Open a vacancy and choose “Check the fit”."
     },
     "more": "Show more ({count})",
     "unknownCompany": "Company not stated",
@@ -550,6 +552,7 @@
       "enabled": "Search automatically several times a day",
       "autoScore": "Let Claude score the best ones automatically",
       "submit": "Save and search"
-    }
+    },
+    "notScored": "not scored yet"
   }
 }

@@ -15,6 +15,7 @@ import { SearchForm } from "./SearchForm";
 import {
   isScoring,
   isSearching,
+  listOf,
   LISTS,
   type Action,
   type ListName,
@@ -137,7 +138,7 @@ export default function VacanciesPage() {
     );
   }
 
-  const shown = lists[list];
+  const shown = listOf(lists, list);
 
   return (
     <div className={shared.page}>
@@ -189,7 +190,7 @@ export default function VacanciesPage() {
                     setLimit(PAGE);
                   }}
                 >
-                  {t(`lists.${name}`)} {lists[name].length}
+                  {t(`lists.${name}`)} {listOf(lists, name).length}
                 </button>
               ))}
             </div>

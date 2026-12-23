@@ -42,7 +42,11 @@ export function Fit({ vacancy }: { vacancy: Vacancy }) {
   const t = useTranslations("vacancies");
   const ta = useTranslations("applications");
   if (isScoring(vacancy)) return <span className="hint">{ta("scoring")}</span>;
-  if (vacancy.fit_pct === null) return null;
+  if (vacancy.fit_pct === null) {
+    return vacancy.status === "new" ? (
+      <span className="hint">{t("notScored")}</span>
+    ) : null;
+  }
   return (
     <span
       className={shared.fit}

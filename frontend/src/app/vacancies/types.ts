@@ -6,7 +6,7 @@ export type VacancyLists = components["schemas"]["VacancyListsOut"];
 export type Search = components["schemas"]["SearchOut"];
 export type SearchInput = components["schemas"]["SearchIn"];
 
-export const LISTS = ["new", "skipped", "filtered"] as const;
+export const LISTS = ["new", "scored", "skipped", "filtered"] as const;
 export type ListName = (typeof LISTS)[number];
 
 export const JOB_TYPES = [
@@ -28,4 +28,12 @@ export function isSearching(search: Search): boolean {
 
 export function isScoring(vacancy: Vacancy): boolean {
   return vacancy.fit_status === "queued" || vacancy.fit_status === "scoring";
+}
+
+/** "scored" is the part of "new" that already has a percentage, best first. */
+export function listOf(lists: VacancyLists, name: ListName): Vacancy[] {
+  if (name !== "scored") return lists[name];
+  return lists.new
+    .filter((v) => v.fit_pct !== null)
+    .sort((a, b) => (b.fit_pct ?? 0) - (a.fit_pct ?? 0));
 }

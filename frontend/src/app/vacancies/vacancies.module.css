@@ -9,6 +9,14 @@
   gap: 10px 20px;
 }
 
+@media (max-width: 599px) {
+  .bar > [role="group"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}
+
 .problem {
   padding: 12px 16px;
   color: var(--danger);

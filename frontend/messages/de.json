@@ -487,13 +487,15 @@
     "listLabel": "Liste",
     "lists": {
       "new": "Passend",
+      "scored": "Bewertet",
       "skipped": "Übersprungen",
       "filtered": "Aussortiert"
     },
     "empty": {
       "new": "Noch nichts Passendes. Vergrößere den Umkreis oder ergänze weitere Stellenbezeichnungen.",
       "skipped": "Du hast nichts übersprungen.",
-      "filtered": "Nichts aussortiert."
+      "filtered": "Nichts aussortiert.",
+      "scored": "Noch keine Bewertung. Öffne eine Stelle und wähle „Passung prüfen“."
     },
     "more": "Mehr anzeigen ({count})",
     "unknownCompany": "Firma nicht genannt",
@@ -550,6 +552,7 @@
       "enabled": "Automatisch mehrmals am Tag suchen",
       "autoScore": "Die besten automatisch von Claude bewerten lassen",
       "submit": "Speichern und suchen"
-    }
+    },
+    "notScored": "noch nicht bewertet"
   }
 }
