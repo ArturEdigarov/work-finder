@@ -1,6 +1,6 @@
 # ARCHITECTURE — work-service
 
-> Статус: согласовано 2026-10-18, §8c добавлен 2026-12-23. Продуктовые требования — в [PRODUCT.md](PRODUCT.md). Существенные решения дополнительно фиксируются как ADR в `docs/decisions/`.
+> Статус: согласовано 2026-10-18, §8c и §8d добавлены 2026-12-23. Продуктовые требования — в [PRODUCT.md](PRODUCT.md). Существенные решения дополнительно фиксируются как ADR в `docs/decisions/`.
 
 ## 1. Стек
 
@@ -92,7 +92,8 @@ work-service/
 | `SearchSettings` | user_id, roles/keywords, exclude, location (lat/lon), radius_km, remote, languages, min_salary |
 | `Source` | kind (telegram/site/manual), config, global или user-defined, health, last_polled_at |
 | `UserSource` | user_id, source_id, enabled |
-| `Vacancy` | общий пул: source_id, external_id, url, title, company, location, geo, salary, language, text, content_hash, posted_at |
+| `VacancySearch` | user_id, criteria (encrypted), enabled, auto_score, статус последнего поиска. Реализует `SearchSettings` |
+| `Vacancy` | общий пул: source, external_id, url, title, company, location, geo, salary, language, text, content_hash, posted_at |
 | `Match` | user_id, vacancy_id, status, prefilter_result, keyword_score, chance_pct, explanation, matches, gaps, missing_info |
 | `ApplicationPackage` | match_id, letter, cv_variant, diff, language, pdf files, apply_url / mailto |
 | `Application` | user_id, kind (job/freelance), status, даты, оплата, fit; компания, должность, ссылка, контакт, заметки, текст вакансии и детали оценки — encrypted |
@@ -233,6 +234,17 @@ class JobSource(Protocol):
 - **Связь с `Match` (фаза 4+):** «Откликнуться» на найденной вакансии будет создавать `Application`.
 - **3D-сцена** подгружается отдельным чанком. Показ введения и подсказок хранится в `localStorage`, `?intro=1` открывает введение снова.
 
+## 8d. Подбор вакансий — решения 2026-12-23
+- **Поток:** `search_vacancies(user_id)` → источник → `vacancies` (общий пул) → `matches` (решение по пользователю) → префильтр → полный текст для прошедших (до 60 за запуск) → префильтр ещё раз → `score_match` для лучших.
+- **Источник** (`sources/bundesagentur.py`): поиск `pc/v6/jobs`, текст `pc/v4/jobdetails/{base64(refnr)}`, публичный ключ сайта, без логина. Один запрос раз в 0,7 с, одна задача поиска на весь сервис (`lock="vacancy_sources"`). API неофициальный: незнакомый ответ даёт `SourceError("source_changed")`, а не пустой список.
+- **Префильтр** (`pipeline/prefilter.py`): чистые функции без I/O. Неизвестное поле никогда не отсекает вакансию. Расстояние считается по координатам из ответа источника, язык определяется по служебным словам DE/EN. Поэтому справочник GeoNames и lingua-py пока не нужны.
+- **Keyword-score:** 50 баллов за слова должности в названии, 50 за навыки профиля в тексте (6 совпадений = максимум). Это порядок в списке, пользователю показываются сами слова, а не число.
+- **Статусы `Match` упрощены:** new, filtered (с причиной), skipped, taken. Оценка хранится отдельно в `fit_status`. При каждом поиске критерии заново применяются ко всему, о чём пользователь ещё не решил.
+- **Повторы** (одна компания, название и город) прячутся как `duplicate`. Вакансия, которой нет в выдаче 2 дня, считается закрытой. Через 60 дней она удаляется, отклик хранит свою копию текста.
+- **Расписание:** `scheduled_searches` раз в 20 минут выбирает, у кого прошло 6 часов с удачного поиска или час после неудачного. Так Mac догоняет после сна.
+- **Лимит:** автооценка берёт до 70 % `LLM_DAILY_CAP_SCORE` и только при keyword-score от 30. Пропущенная вакансия из очереди оценок убирается без вызова Claude.
+- **Данные:** в Arbeitsagentur уходят только слова поиска, город и радиус. Адреса запросов не пишутся в лог.
+
 ## 9. Безопасность и GDPR
 
 - Field-level шифрование (AES-GCM) для контактов, резюме, профиля, документов; ключ — в env, не в репозитории.
@@ -259,6 +271,7 @@ class JobSource(Protocol):
 | 1 | LLM-слой: провайдеры, `LLMGate`, fake-провайдер, промпты | M | безопасные вызовы Claude с лимитами |
 | 2 | Профиль: загрузка CV, разбор, правка, вопросы по пробелам | M | структурированный профиль |
 | 2a | Отклики: список, воронка, статистика, Excel, фриланс, оценка совпадения, бот, введение | L | видно все отклики и следующий шаг |
+| 2b | Подбор вакансий: Bundesagentur, префильтр, оценка лучших, экран «Вакансии», `/jobs` | L | вакансии находятся сами |
 | 3 | Источники: ручная вставка, Telegram, Bundesagentur, StepStone, Indeed; normalize/dedupe/geo | L | поток вакансий |
 | 4 | Префильтр + оценка | M | `Match` с шансом и объяснением |
 | 5 | Бот и сайт: карточки, кнопки, настройки | L | основные флоу |
