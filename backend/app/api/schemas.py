@@ -1,8 +1,9 @@
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
 Locale = Literal["de", "en", "ru", "uk"]
 
@@ -114,3 +115,184 @@ class FactIn(BaseModel):
 
 class FactUpdateIn(BaseModel):
     value: FactValue
+
+
+# --- applications -------------------------------------------------------------------------
+
+Kind = Literal["job", "freelance"]
+AppStatus = Literal[
+    "saved", "applied", "viewed", "replied", "interview", "offer", "accepted", "rejected",
+    "withdrawn",
+]  # fmt: skip
+JobType = Literal["full_time", "part_time", "student", "minijob", "internship", "freelance"]
+PayPeriod = Literal["hour", "month", "year", "project"]
+Currency = Annotated[str, StringConstraints(pattern="^[A-Z]{3}$")]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+MAX_MONEY = 9_999_999
+
+
+class ApplicationFields(BaseModel):
+    """Optional details, shared by create and update."""
+
+    location: str | None = Field(None, max_length=120)
+    url: str | None = Field(None, max_length=2000)
+    source: str | None = Field(None, max_length=60)
+    job_type: JobType | None = None
+    cv_version: str | None = Field(None, max_length=60)
+    contact: str | None = Field(None, max_length=300)
+    notes: str | None = Field(None, max_length=10_000)
+    vacancy_text: str | None = Field(None, max_length=30_000)
+    next_step: str | None = Field(None, max_length=200)
+    next_step_on: date | None = None
+    applied_on: date | None = None
+    pay_min: Decimal | None = Field(None, ge=0, le=MAX_MONEY)
+    pay_max: Decimal | None = Field(None, ge=0, le=MAX_MONEY)
+    fit_pct: int | None = Field(None, ge=0, le=100)
+    connects: int | None = Field(None, ge=0, le=1000)
+    client_rating: Decimal | None = Field(None, ge=0, le=5)
+    competitors: int | None = Field(None, ge=0, le=10_000)
+    earned: Decimal | None = Field(None, ge=0, le=MAX_MONEY)
+
+
+class ApplicationIn(ApplicationFields):
+    kind: Kind = "job"
+    company: Name
+    title: Name
+    currency: Currency = "EUR"
+    pay_period: PayPeriod = "month"
+    status: AppStatus = "applied"
+    status_on: date | None = None
+
+
+class ApplicationUpdateIn(ApplicationFields):
+    """Only the fields that are sent change."""
+
+    company: Name = ""
+    title: Name = ""
+    currency: Currency = "EUR"
+    pay_period: PayPeriod = "month"
+
+
+class StatusIn(BaseModel):
+    status: AppStatus
+    on: date | None = None
+
+
+class CompanyIn(BaseModel):
+    company: str = Field(max_length=200)
+
+
+class GoalIn(BaseModel):
+    weekly_goal: int = Field(ge=1, le=100)
+
+
+class TodoOut(BaseModel):
+    kind: Literal["decide", "prepare", "answer", "step", "follow_up", "stale"]
+    days: int | None
+
+
+class ApplicationEventOut(BaseModel):
+    status: AppStatus
+    happened_on: date
+
+
+class FitDetailsOut(BaseModel):
+    explanation: str
+    matches: list[str]
+    gaps: list[str]
+    missing_info: list[str]
+
+
+class ApplicationOut(BaseModel):
+    id: uuid.UUID
+    kind: Kind
+    status: AppStatus
+    company: str
+    title: str
+    location: str | None
+    url: str | None
+    source: str | None
+    job_type: JobType | None
+    cv_version: str | None
+    applied_on: date | None
+    pay_min: float | None
+    pay_max: float | None
+    currency: str
+    pay_period: PayPeriod
+    fit_pct: int | None
+    fit_source: Literal["manual", "llm"] | None
+    fit_status: Literal["queued", "scoring", "ready", "failed", "unavailable"] | None
+    next_step: str | None
+    next_step_on: date | None
+    todo: TodoOut | None
+    can_undo: bool
+    connects: int | None
+    client_rating: float | None
+    competitors: int | None
+    earned: float | None
+
+
+class ApplicationDetailOut(ApplicationOut):
+    contact: str | None
+    notes: str | None
+    vacancy_text: str | None
+    fit_details: FitDetailsOut | None
+    events: list[ApplicationEventOut]
+
+
+class StageOut(BaseModel):
+    status: AppStatus
+    count: int
+    rate: int | None
+
+
+class PayGroupOut(BaseModel):
+    currency: str
+    basis: Literal["month", "hour", "project"]
+    average: int
+    median: int
+    count: int
+
+
+class GroupOut(BaseModel):
+    name: str | None
+    applied: int
+    replied: int
+    interviews: int
+
+
+class WeekOut(BaseModel):
+    start: date
+    count: int
+
+
+class MoneyOut(BaseModel):
+    currency: str
+    amount: float
+
+
+class ApplicationStatsOut(BaseModel):
+    kind: Kind
+    applied: int
+    saved: int
+    waiting: int
+    rejected: int
+    withdrawn: int
+    enough_data: bool
+    funnel: list[StageOut]
+    pay: list[PayGroupOut]
+    pay_known: int
+    fit_average: int | None
+    fit_known: int
+    response_rate: int | None
+    response_days: int | None
+    by_source: list[GroupOut]
+    by_job_type: list[GroupOut]
+    by_cv_version: list[GroupOut]
+    weeks: list[WeekOut]
+    weekly_goal: int
+    sent_this_week: int  # jobs and freelance together
+    connects_spent: int
+    connects_per_reply: int | None
+    win_rate: int | None
+    earned: list[MoneyOut]
