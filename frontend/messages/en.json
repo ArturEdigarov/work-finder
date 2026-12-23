@@ -117,9 +117,23 @@
     "fact_not_found": "This entry no longer exists. Reload the page.",
     "empty_fact": "The entry is empty.",
     "unknown_fact_type": "Unknown entry type.",
-    "no_profile": "Upload your CV first."
+    "no_profile": "Upload your CV first.",
+    "application_not_found": "This entry no longer exists. Reload the page.",
+    "company_and_title_required": "Company and position are required.",
+    "invalid_url": "The link must start with http:// or https://.",
+    "pay_range_invalid": "“From” is greater than “To”.",
+    "date_in_future": "The date is in the future.",
+    "status_before_applied": "The status cannot be earlier than the day you applied.",
+    "status_not_allowed": "This status does not apply here.",
+    "not_applied_yet": "This has not been sent yet.",
+    "nothing_to_undo": "There is nothing to undo.",
+    "too_many_applications": "The limit is 5000 entries.",
+    "vacancy_text_too_short": "Paste the whole text, at least 150 characters."
   },
   "nav": {
+    "applications": "Applications",
+    "stats": "Statistics",
+    "intro": "Introduction",
     "profile": "Profile",
     "account": "Account",
     "label": "Main navigation"
@@ -205,5 +219,249 @@
       "postcode": "Postcode",
       "country": "Country"
     }
+  },
+  "applications": {
+    "title": "My applications",
+    "kindLabel": "Jobs or freelance",
+    "kind": {
+      "job": "Jobs",
+      "freelance": "Freelance"
+    },
+    "export": "Download Excel",
+    "add": {
+      "job": "Add application",
+      "freelance": "Add proposal"
+    },
+    "empty": {
+      "job": {
+        "title": "No applications yet",
+        "text": "Add the companies you applied to, no matter where. Company and position are enough, you can fill in the rest later.",
+        "action": "Add the first application"
+      },
+      "freelance": {
+        "title": "No proposals yet",
+        "text": "Add your proposals from Upwork and other marketplaces. You will see which ones get answers and how many Connects a reply costs.",
+        "action": "Add the first proposal"
+      }
+    },
+    "funnel": "Funnel",
+    "figures": "In numbers",
+    "listLabel": "List",
+    "search": "Company, position, location",
+    "filterStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "nothingFound": "Nothing found. Change the search or the filter.",
+    "statusOf": "Status: {company}",
+    "statusOn": "{status} on",
+    "statusChanged": "{company}: {status}",
+    "undo": "Undo",
+    "retry": "Try again",
+    "columns": {
+      "job": {
+        "company": "Company",
+        "pay": "Salary"
+      },
+      "freelance": {
+        "company": "Client",
+        "pay": "Rate or budget"
+      },
+      "fit": "Fit",
+      "status": "Status",
+      "date": "Sent",
+      "source": "Source",
+      "connects": "Connects",
+      "next": "Next step"
+    },
+    "fields": {
+      "title_job": "Position",
+      "title_freelance": "Project",
+      "applied_on": "Sent on",
+      "pay_min": "From",
+      "pay_max": "To",
+      "currency": "Currency",
+      "pay_period": "Period",
+      "source": "Source",
+      "location": "Location",
+      "job_type": "Job type",
+      "cv_version": "CV version",
+      "connects": "Connects",
+      "competitors": "Other proposals",
+      "client_rating": "Client rating",
+      "earned": "Earned",
+      "next_step": "Next step",
+      "next_step_on": "When",
+      "url": "Link",
+      "contact": "Contact",
+      "notes": "Notes",
+      "vacancy_text_job": "Job ad text",
+      "vacancy_text_freelance": "Project text"
+    },
+    "nextStepExample": "e.g. video interview",
+    "payPeriod": {
+      "month": "per month",
+      "hour": "per hour",
+      "year": "per year",
+      "project": "per project"
+    },
+    "payShort": {
+      "hour": "/ h",
+      "year": "/ year",
+      "project": "/ project"
+    },
+    "jobType": {
+      "full_time": "Full-time",
+      "part_time": "Part-time",
+      "student": "Working student",
+      "minijob": "Mini or midi job",
+      "internship": "Internship",
+      "freelance": "Contractor"
+    },
+    "openLink": {
+      "job": "Open the job ad",
+      "freelance": "Open the project"
+    },
+    "duplicate": "You already contacted them: {title}, status “{status}”.",
+    "fitTitle": "Does it fit your CV?",
+    "vacancyPlaceholder": "Paste the whole text here",
+    "score": "Score with Claude",
+    "scoring": "Claude is comparing…",
+    "scoringShort": "scoring…",
+    "ownFit": "or your own, in %",
+    "scoreHint": "Claude compares the text with the facts in your profile. The number shows the fit, it is not a promise.",
+    "fitProblem": {
+      "failed": "Scoring failed. Try again.",
+      "unavailable": "Claude is not available for this account. Enter the number yourself."
+    },
+    "fitMatches": "Covered",
+    "fitGaps": "Missing",
+    "fitQuestions": "Unclear",
+    "history": "History",
+    "save": "Save",
+    "delete": "Delete",
+    "closeDialog": "Close",
+    "ask": {
+      "discard": {
+        "question": "Discard your changes?",
+        "yes": "Discard",
+        "no": "Keep editing"
+      },
+      "delete": {
+        "question": "Delete for good?",
+        "yes": "Delete",
+        "no": "Keep"
+      }
+    },
+    "goal": "{sent} of {goal} this week",
+    "todo": {
+      "title": "Today",
+      "none": "Nothing is due. A good moment to send a new application.",
+      "decide": "Decide on the offer",
+      "prepare": "Prepare for the interview",
+      "answer": "Answer their message",
+      "step": "Planned step",
+      "follow_up": "Follow up, {days} days of silence",
+      "stale": "Close it? {days} days of silence",
+      "followedUp": "Followed up",
+      "done": "Done",
+      "close": "Close",
+      "more": "Show {count} more",
+      "less": "Show less"
+    },
+    "status": {
+      "job": {
+        "saved": "Saved",
+        "applied": "Applied",
+        "replied": "Replied",
+        "interview": "Interview",
+        "offer": "Offer",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "withdrawn": "Closed",
+        "viewed": "Viewed"
+      },
+      "freelance": {
+        "saved": "Saved",
+        "applied": "Proposal sent",
+        "viewed": "Viewed",
+        "replied": "Replied",
+        "interview": "Call",
+        "accepted": "Contract",
+        "rejected": "Rejected",
+        "withdrawn": "Closed",
+        "offer": "Offer"
+      }
+    }
+  },
+  "stats": {
+    "title": "Statistics",
+    "rateHint": "Share of the previous stage",
+    "endings": "No answer yet: {waiting}. Rejected: {rejected}. Closed: {closed}. A rejection counts as an answer, too.",
+    "averagePay": {
+      "month": "average per month, known for {known} of {all}",
+      "hour": "average per hour, known for {known} of {all}",
+      "project": "average per project, known for {known} of {all}"
+    },
+    "noPay": "No pay entered yet",
+    "fit": "average fit, scored {known} of {all}",
+    "responseRate": "answered",
+    "responseDays": "until an answer, median",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "winRate": "proposals became contracts",
+    "connects": "Connects per reply, {spent} in total",
+    "earned": "earned",
+    "smallSample": "{count} sent so far. Percentages start to mean something at about 20.",
+    "weeks": "Sent per week",
+    "weekOf": "Week of {date}: {count}",
+    "goalLabel": "Weekly goal",
+    "payTitle": {
+      "job": "Salaries",
+      "freelance": "Rates and budgets"
+    },
+    "payBasis": "Basis",
+    "average": "Average",
+    "median": "Median",
+    "count": "Count",
+    "payHint": "For a range, the middle counts. Yearly pay is converted to monthly; hourly rates and currencies stay separate.",
+    "bySource": "Which source gets answers",
+    "byJobType": "By job type",
+    "byCv": "Which CV version works",
+    "group": "Group",
+    "sent": "Sent",
+    "answered": "Answers",
+    "interviews": "Interviews",
+    "notSet": "Not set"
+  },
+  "intro": {
+    "sheetStatus": "Where it stands",
+    "profile": {
+      "title": "It starts with your CV",
+      "text": "Upload it under “Profile”. work-finder keeps only what is really in it and compares jobs with that."
+    },
+    "applied": {
+      "title": "Add every application",
+      "text": "Whatever site you used, company and position are enough. Paste the job ad to see how well you fit."
+    },
+    "status": {
+      "title": "Got an answer? One click",
+      "text": "Change the status right in the list. “Today” shows whom to answer and where to follow up."
+    },
+    "stats": {
+      "title": "See what works",
+      "text": "The funnel shows where applications get stuck, the statistics show which source and which CV get answers."
+    },
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "start": "Get started",
+    "goTo": "Step {step} of {total}"
+  },
+  "tips": {
+    "add": "Add an application here, even if you sent it somewhere else.",
+    "today": "What matters today: whom to answer, what to prepare, where to follow up.",
+    "status": "Any news? Pick the new status. A wrong click can be undone.",
+    "export": "Everything as an Excel file: jobs, freelance and statistics.",
+    "next": "Next",
+    "skip": "Skip",
+    "done": "Got it"
   }
 }

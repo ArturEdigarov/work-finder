@@ -11,6 +11,7 @@ from aiogram import Bot, Dispatcher, F, Router  # noqa: E402
 from aiogram.filters import Command, CommandObject, CommandStart  # noqa: E402
 from aiogram.types import CallbackQuery, Message  # noqa: E402
 
+from app.bot import applications as application_handlers  # noqa: E402
 from app.bot.questions import SKIP_PREFIX, question_message  # noqa: E402
 from app.bot.texts import t  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
@@ -133,6 +134,7 @@ async def run() -> None:
         sys.exit("TELEGRAM_BOT_TOKEN is not set in .env — create a bot via @BotFather.")
     bot = Bot(token.get_secret_value())
     dp = Dispatcher()
+    dp.include_router(application_handlers.router)
     dp.include_router(router)
     log.info("bot_started")
     await dp.start_polling(bot)

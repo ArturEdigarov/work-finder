@@ -13,16 +13,19 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "next": "16.4.2",
     "next-intl": "^4.14.9",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "eslint-config-prettier": "^10.1.8",

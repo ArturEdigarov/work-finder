@@ -10,6 +10,8 @@ import { Wordmark } from "./Wordmark";
 import styles from "./AppHeader.module.css";
 
 const LINKS = [
+  { href: "/applications", key: "applications" },
+  { href: "/stats", key: "stats" },
   { href: "/profile", key: "profile" },
   { href: "/account", key: "account" },
 ] as const;
@@ -40,6 +42,9 @@ export function AppHeader() {
           </Link>
         ))}
       </nav>
+      <Link href="/applications?intro=1" className={styles.link}>
+        {t("intro")}
+      </Link>
       <button className="button button-quiet" onClick={() => void logout()}>
         {tc("logout")}
       </button>

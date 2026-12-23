@@ -1,15 +1,18 @@
 import enum
 import uuid
-from datetime import date, datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
     Integer,
+    Numeric,
     String,
     UniqueConstraint,
     func,
@@ -36,6 +39,9 @@ class User(UUIDPk, Timestamps, Base):
     role: Mapped[str] = mapped_column(String(16), default=Role.USER)
     locale: Mapped[str] = mapped_column(String(8), default="ru")
     telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, unique=True)
+    weekly_goal: Mapped[int] = mapped_column(Integer, default=10, server_default="10")
+    # Last day (Europe/Berlin) the "today" list was sent to Telegram.
+    reminded_on: Mapped[date | None] = mapped_column(Date)
 
     consents: Mapped[list["Consent"]] = relationship(
         back_populates="user", passive_deletes=True, order_by="Consent.accepted_at"
@@ -192,3 +198,122 @@ class Profile(UUIDPk, Timestamps, Base):
     prompt_version: Mapped[str | None] = mapped_column(String(32))
     version: Mapped[int] = mapped_column(Integer, default=0)
     parsed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ApplicationKind(enum.StrEnum):
+    JOB = "job"
+    FREELANCE = "freelance"
+
+
+class ApplicationStatus(enum.StrEnum):
+    SAVED = "saved"  # found, not applied yet
+    APPLIED = "applied"
+    VIEWED = "viewed"  # freelance only: the client opened the proposal
+    REPLIED = "replied"
+    INTERVIEW = "interview"  # freelance: a call
+    OFFER = "offer"  # jobs only
+    ACCEPTED = "accepted"  # job accepted / contract started
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+
+class FitStatus(enum.StrEnum):
+    QUEUED = "queued"
+    SCORING = "scoring"
+    READY = "ready"
+    FAILED = "failed"
+    UNAVAILABLE = "unavailable"
+
+
+class Application(UUIDPk, Timestamps, Base):
+    """One application the user sent (or plans to send), entered by hand or by the bot.
+
+    Independent of a vacancy: most applications happen outside the service. Everything
+    that identifies the employer or a person is encrypted, so search runs in memory.
+    `status` is a cached copy of the latest `ApplicationEvent`.
+    """
+
+    __tablename__ = "applications"
+    __table_args__ = (
+        CheckConstraint("kind IN ('job', 'freelance')", name="kind_valid"),
+        CheckConstraint(
+            "status IN ('saved', 'applied', 'viewed', 'replied', 'interview', 'offer', "
+            "'accepted', 'rejected', 'withdrawn')",
+            name="status_valid",
+        ),
+        CheckConstraint("fit_pct BETWEEN 0 AND 100", name="fit_pct_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16))
+    company: Mapped[str] = mapped_column("company_enc", EncryptedString("applications.company"))
+    title: Mapped[str] = mapped_column("title_enc", EncryptedString("applications.title"))
+    url: Mapped[str | None] = mapped_column("url_enc", EncryptedString("applications.url"))
+    contact: Mapped[str | None] = mapped_column(
+        "contact_enc", EncryptedString("applications.contact")
+    )
+    notes: Mapped[str | None] = mapped_column("notes_enc", EncryptedString("applications.notes"))
+    vacancy_text: Mapped[str | None] = mapped_column(
+        "vacancy_text_enc", EncryptedString("applications.vacancy_text")
+    )
+    next_step: Mapped[str | None] = mapped_column(
+        "next_step_enc", EncryptedString("applications.next_step")
+    )
+    next_step_on: Mapped[date | None] = mapped_column(Date)
+    followed_up_on: Mapped[date | None] = mapped_column(Date)
+
+    location: Mapped[str | None] = mapped_column(String(120))
+    source: Mapped[str | None] = mapped_column(String(60))
+    job_type: Mapped[str | None] = mapped_column(String(20))
+    cv_version: Mapped[str | None] = mapped_column(String(60))
+    applied_on: Mapped[date | None] = mapped_column(Date)
+    # History before the last status change (statuses and dates only): one exact undo.
+    undo: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
+
+    pay_min: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    pay_max: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(3), default="EUR")
+    pay_period: Mapped[str] = mapped_column(String(8), default="month")
+
+    fit_pct: Mapped[int | None] = mapped_column(Integer)
+    fit_source: Mapped[str | None] = mapped_column(String(8))  # manual | llm
+    fit_status: Mapped[str | None] = mapped_column(String(16))
+    fit_details: Mapped[dict[str, Any] | None] = mapped_column(
+        "fit_details_enc", EncryptedJSON("applications.fit_details")
+    )
+
+    # Freelance marketplaces only.
+    connects: Mapped[int | None] = mapped_column(Integer)
+    client_rating: Mapped[Decimal | None] = mapped_column(Numeric(2, 1))
+    competitors: Mapped[int | None] = mapped_column(Integer)
+    earned: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+
+    events: Mapped[list["ApplicationEvent"]] = relationship(
+        back_populates="application",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="ApplicationEvent.created_at",
+        lazy="selectin",
+    )
+
+
+class ApplicationEvent(UUIDPk, Base):
+    """Status history. The funnel is computed from it, so a rejection after an interview
+    still counts the interview."""
+
+    __tablename__ = "application_events"
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(16))
+    happened_on: Mapped[date] = mapped_column(Date)
+    # Set in Python: Postgres now() is constant within a transaction and would lose the order.
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )
+
+    application: Mapped[Application] = relationship(back_populates="events")

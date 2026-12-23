@@ -50,7 +50,7 @@ export default function RegisterPage() {
       setError(errorMessage(errorCode(error)));
       return;
     }
-    router.replace("/profile");
+    router.replace("/applications");
     router.refresh();
   }
 

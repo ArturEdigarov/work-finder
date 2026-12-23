@@ -117,9 +117,23 @@
     "fact_not_found": "Diesen Eintrag gibt es nicht mehr. Lade die Seite neu.",
     "empty_fact": "Der Eintrag ist leer.",
     "unknown_fact_type": "Unbekannter Eintrag.",
-    "no_profile": "Lade zuerst deinen Lebenslauf hoch."
+    "no_profile": "Lade zuerst deinen Lebenslauf hoch.",
+    "application_not_found": "Diesen Eintrag gibt es nicht mehr. Lade die Seite neu.",
+    "company_and_title_required": "Firma und Stelle fehlen.",
+    "invalid_url": "Der Link muss mit http:// oder https:// beginnen.",
+    "pay_range_invalid": "„Von“ ist größer als „Bis“.",
+    "date_in_future": "Das Datum liegt in der Zukunft.",
+    "status_before_applied": "Der Status kann nicht vor dem Absenden liegen.",
+    "status_not_allowed": "Dieser Status passt hier nicht.",
+    "not_applied_yet": "Das ist noch nicht abgeschickt.",
+    "nothing_to_undo": "Es gibt nichts rückgängig zu machen.",
+    "too_many_applications": "Mehr als 5000 Einträge gehen nicht.",
+    "vacancy_text_too_short": "Füge den ganzen Text ein, mindestens 150 Zeichen."
   },
   "nav": {
+    "applications": "Bewerbungen",
+    "stats": "Statistik",
+    "intro": "Einführung",
     "profile": "Profil",
     "account": "Konto",
     "label": "Hauptnavigation"
@@ -205,5 +219,249 @@
       "postcode": "PLZ",
       "country": "Land"
     }
+  },
+  "applications": {
+    "title": "Meine Bewerbungen",
+    "kindLabel": "Jobs oder Freelance",
+    "kind": {
+      "job": "Jobs",
+      "freelance": "Freelance"
+    },
+    "export": "Excel herunterladen",
+    "add": {
+      "job": "Bewerbung hinzufügen",
+      "freelance": "Angebot hinzufügen"
+    },
+    "empty": {
+      "job": {
+        "title": "Noch keine Bewerbungen",
+        "text": "Trag die Firmen ein, bei denen du dich beworben hast, egal über welche Seite. Firma und Stelle reichen, den Rest kannst du später ergänzen.",
+        "action": "Erste Bewerbung hinzufügen"
+      },
+      "freelance": {
+        "title": "Noch keine Angebote",
+        "text": "Trag deine Angebote von Upwork und anderen Plattformen ein. Du siehst dann, was Kunden antworten und wie viele Connects eine Antwort kostet.",
+        "action": "Erstes Angebot hinzufügen"
+      }
+    },
+    "funnel": "Trichter",
+    "figures": "In Zahlen",
+    "listLabel": "Liste",
+    "search": "Firma, Stelle, Ort",
+    "filterStatus": "Nach Status filtern",
+    "allStatuses": "Alle Status",
+    "nothingFound": "Nichts gefunden. Ändere die Suche oder den Filter.",
+    "statusOf": "Status: {company}",
+    "statusOn": "{status} am",
+    "statusChanged": "{company}: {status}",
+    "undo": "Rückgängig",
+    "retry": "Noch einmal versuchen",
+    "columns": {
+      "job": {
+        "company": "Firma",
+        "pay": "Gehalt"
+      },
+      "freelance": {
+        "company": "Kunde",
+        "pay": "Satz oder Budget"
+      },
+      "fit": "Passung",
+      "status": "Status",
+      "date": "Gesendet",
+      "source": "Quelle",
+      "connects": "Connects",
+      "next": "Nächster Schritt"
+    },
+    "fields": {
+      "title_job": "Stelle",
+      "title_freelance": "Projekt",
+      "applied_on": "Gesendet am",
+      "pay_min": "Von",
+      "pay_max": "Bis",
+      "currency": "Währung",
+      "pay_period": "Zeitraum",
+      "source": "Quelle",
+      "location": "Ort",
+      "job_type": "Art der Stelle",
+      "cv_version": "CV-Version",
+      "connects": "Connects",
+      "competitors": "Andere Angebote",
+      "client_rating": "Kundenbewertung",
+      "earned": "Verdient",
+      "next_step": "Nächster Schritt",
+      "next_step_on": "Wann",
+      "url": "Link",
+      "contact": "Kontakt",
+      "notes": "Notizen",
+      "vacancy_text_job": "Text der Stellenanzeige",
+      "vacancy_text_freelance": "Text des Projekts"
+    },
+    "nextStepExample": "z. B. Gespräch per Video",
+    "payPeriod": {
+      "month": "pro Monat",
+      "hour": "pro Stunde",
+      "year": "pro Jahr",
+      "project": "pro Projekt"
+    },
+    "payShort": {
+      "hour": "/ Std.",
+      "year": "/ Jahr",
+      "project": "/ Projekt"
+    },
+    "jobType": {
+      "full_time": "Vollzeit",
+      "part_time": "Teilzeit",
+      "student": "Werkstudent",
+      "minijob": "Mini- oder Midijob",
+      "internship": "Praktikum",
+      "freelance": "Freie Mitarbeit"
+    },
+    "openLink": {
+      "job": "Stellenanzeige öffnen",
+      "freelance": "Projekt öffnen"
+    },
+    "duplicate": "Hier hast du dich schon gemeldet: {title}, Status „{status}“.",
+    "fitTitle": "Passt es zu deinem Lebenslauf?",
+    "vacancyPlaceholder": "Den ganzen Text hier einfügen",
+    "score": "Mit Claude bewerten",
+    "scoring": "Claude vergleicht…",
+    "scoringShort": "läuft…",
+    "ownFit": "oder selbst, in %",
+    "scoreHint": "Claude vergleicht den Text mit den Fakten aus deinem Profil. Die Zahl zeigt die Passung, sie ist kein Versprechen.",
+    "fitProblem": {
+      "failed": "Die Bewertung hat nicht geklappt. Versuch es noch einmal.",
+      "unavailable": "Claude ist für dieses Konto nicht verfügbar. Trag die Zahl selbst ein."
+    },
+    "fitMatches": "Passt",
+    "fitGaps": "Fehlt",
+    "fitQuestions": "Unklar",
+    "history": "Verlauf",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "closeDialog": "Schließen",
+    "ask": {
+      "discard": {
+        "question": "Änderungen verwerfen?",
+        "yes": "Verwerfen",
+        "no": "Weiter bearbeiten"
+      },
+      "delete": {
+        "question": "Endgültig löschen?",
+        "yes": "Löschen",
+        "no": "Behalten"
+      }
+    },
+    "goal": "Diese Woche {sent} von {goal}",
+    "todo": {
+      "title": "Heute",
+      "none": "Heute ist nichts offen. Ein guter Moment für eine neue Bewerbung.",
+      "decide": "Über das Angebot entscheiden",
+      "prepare": "Aufs Gespräch vorbereiten",
+      "answer": "Auf die Nachricht antworten",
+      "step": "Geplanter Schritt",
+      "follow_up": "Nachhaken, {days} Tage still",
+      "stale": "Schließen? {days} Tage still",
+      "followedUp": "Nachgehakt",
+      "done": "Erledigt",
+      "close": "Schließen",
+      "more": "Noch {count} zeigen",
+      "less": "Weniger zeigen"
+    },
+    "status": {
+      "job": {
+        "saved": "Gemerkt",
+        "applied": "Beworben",
+        "replied": "Antwort",
+        "interview": "Gespräch",
+        "offer": "Angebot",
+        "accepted": "Zugesagt",
+        "rejected": "Absage",
+        "withdrawn": "Geschlossen",
+        "viewed": "Angesehen"
+      },
+      "freelance": {
+        "saved": "Gemerkt",
+        "applied": "Angebot gesendet",
+        "viewed": "Angesehen",
+        "replied": "Antwort",
+        "interview": "Call",
+        "accepted": "Vertrag",
+        "rejected": "Absage",
+        "withdrawn": "Geschlossen",
+        "offer": "Angebot"
+      }
+    }
+  },
+  "stats": {
+    "title": "Statistik",
+    "rateHint": "Anteil der vorherigen Stufe",
+    "endings": "Ohne Antwort: {waiting}. Absagen: {rejected}. Geschlossen: {closed}. Eine Absage zählt auch als Antwort.",
+    "averagePay": {
+      "month": "Durchschnitt pro Monat, bekannt bei {known} von {all}",
+      "hour": "Durchschnitt pro Stunde, bekannt bei {known} von {all}",
+      "project": "Durchschnitt pro Projekt, bekannt bei {known} von {all}"
+    },
+    "noPay": "Noch kein Gehalt eingetragen",
+    "fit": "mittlere Passung, bewertet {known} von {all}",
+    "responseRate": "haben geantwortet",
+    "responseDays": "bis zur Antwort, im Median",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "winRate": "Angebote wurden zum Vertrag",
+    "connects": "Connects pro Antwort, insgesamt {spent}",
+    "earned": "verdient",
+    "smallSample": "Bisher {count} gesendet. Ab etwa 20 sagen die Prozente wirklich etwas aus.",
+    "weeks": "Gesendet pro Woche",
+    "weekOf": "Woche ab {date}: {count}",
+    "goalLabel": "Ziel pro Woche",
+    "payTitle": {
+      "job": "Gehälter",
+      "freelance": "Sätze und Budgets"
+    },
+    "payBasis": "Wofür",
+    "average": "Durchschnitt",
+    "median": "Median",
+    "count": "Anzahl",
+    "payHint": "Bei einer Spanne zählt die Mitte. Jahresgehälter sind auf den Monat umgerechnet, Stundensätze und Währungen stehen getrennt.",
+    "bySource": "Welche Quelle antwortet",
+    "byJobType": "Nach Art der Stelle",
+    "byCv": "Welche CV-Version wirkt",
+    "group": "Gruppe",
+    "sent": "Gesendet",
+    "answered": "Antworten",
+    "interviews": "Gespräche",
+    "notSet": "Nicht angegeben"
+  },
+  "intro": {
+    "sheetStatus": "Wie es steht",
+    "profile": {
+      "title": "Alles beginnt mit deinem Lebenslauf",
+      "text": "Lade ihn unter „Profil“ hoch. work-finder merkt sich nur, was wirklich drinsteht, und vergleicht Stellen damit."
+    },
+    "applied": {
+      "title": "Trag jede Bewerbung ein",
+      "text": "Egal über welche Seite: Firma und Stelle reichen. Mit dem Text der Anzeige siehst du auch, wie gut du passt."
+    },
+    "status": {
+      "title": "Antwort da? Ein Klick",
+      "text": "Ändere den Status direkt in der Liste. „Heute“ zeigt, wem du antworten und wo du nachhaken solltest."
+    },
+    "stats": {
+      "title": "Sieh, was funktioniert",
+      "text": "Der Trichter zeigt, wo Bewerbungen hängen bleiben, die Statistik, welche Quelle und welcher Lebenslauf Antworten bringt."
+    },
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "start": "Loslegen",
+    "goTo": "Schritt {step} von {total}"
+  },
+  "tips": {
+    "add": "Hier trägst du eine Bewerbung ein, auch wenn du sie woanders abgeschickt hast.",
+    "today": "Hier steht, was heute zählt: antworten, vorbereiten, nachhaken.",
+    "status": "Hat sich etwas getan? Wähle den neuen Status. Verklickt? Du kannst es rückgängig machen.",
+    "export": "Alles als Excel-Datei: Jobs, Freelance und Statistik.",
+    "next": "Weiter",
+    "skip": "Überspringen",
+    "done": "Verstanden"
   }
 }

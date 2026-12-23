@@ -87,6 +87,103 @@ TEXTS: dict[str, dict[str, str]] = {
         "de": "Hallo! Zum Verknüpfen öffne die Website → Konto → „Telegram verknüpfen“.",
         "en": "Hi! To link this bot, open the website → Account → “Link Telegram”.",
     },
+    "todo_title": {
+        "ru": "📌 На сегодня",
+        "uk": "📌 На сьогодні",
+        "de": "📌 Heute dran",
+        "en": "📌 For today",
+    },
+    "todo_none": {
+        "ru": "На сегодня дел по откликам нет. Хороший момент отправить новый 🙂",
+        "uk": "На сьогодні справ із відгуками немає. Гарний момент надіслати новий 🙂",
+        "de": "Heute ist nichts offen. Ein guter Moment für eine neue Bewerbung 🙂",
+        "en": "Nothing due today. A good moment to send a new application 🙂",
+    },
+    "todo_more": {
+        "ru": "…и ещё {count}. Весь список на сайте.",
+        "uk": "…і ще {count}. Увесь список на сайті.",
+        "de": "…und {count} weitere. Die ganze Liste ist auf der Website.",
+        "en": "…and {count} more. The full list is on the website.",
+    },
+    "todo_decide": {
+        "ru": "решить по офферу",
+        "uk": "вирішити щодо оферу",
+        "de": "über das Angebot entscheiden",
+        "en": "decide on the offer",
+    },
+    "todo_prepare": {
+        "ru": "подготовиться к разговору",
+        "uk": "підготуватися до розмови",
+        "de": "aufs Gespräch vorbereiten",
+        "en": "prepare for the interview",
+    },
+    "todo_answer": {
+        "ru": "ответить на сообщение",
+        "uk": "відповісти на повідомлення",
+        "de": "auf die Nachricht antworten",
+        "en": "answer their message",
+    },
+    "todo_step": {
+        "ru": "запланированный шаг",
+        "uk": "запланований крок",
+        "de": "geplanter Schritt",
+        "en": "planned step",
+    },
+    "todo_follow_up": {
+        "ru": "напомнить о себе, тишина {days} дн.",
+        "uk": "нагадати про себе, тиша {days} дн.",
+        "de": "nachhaken, seit {days} Tagen keine Antwort",
+        "en": "follow up, {days} days of silence",
+    },
+    "todo_stale": {
+        "ru": "тишина {days} дн., можно закрывать",
+        "uk": "тиша {days} дн., можна закривати",
+        "de": "seit {days} Tagen still, kann geschlossen werden",
+        "en": "{days} days of silence, you can close it",
+    },
+    "add_usage": {
+        "ru": "Напиши так:\n/add Компания; Должность; Зарплата\nЗарплата необязательна. Для фриланса: /bid Клиент; Заказ; Ставка",
+        "uk": "Напиши так:\n/add Компанія; Посада; Зарплата\nЗарплата необов'язкова. Для фрилансу: /bid Клієнт; Замовлення; Ставка",
+        "de": "Schreib so:\n/add Firma; Stelle; Gehalt\nGehalt ist optional. Für Freelance: /bid Kunde; Projekt; Satz",
+        "en": "Write it like this:\n/add Company; Position; Pay\nPay is optional. For freelance: /bid Client; Project; Rate",
+    },
+    "add_done": {
+        "ru": "Записал отклик ✅",
+        "uk": "Записав відгук ✅",
+        "de": "Bewerbung notiert ✅",
+        "en": "Application saved ✅",
+    },
+    "add_duplicate": {
+        "ru": "⚠️ В эту компанию ты уже откликался, раз: {count}.",
+        "uk": "⚠️ До цієї компанії ти вже відгукувався, разів: {count}.",
+        "de": "⚠️ Bei dieser Firma hast du dich schon beworben ({count}×).",
+        "en": "⚠️ You already applied to this company ({count}×).",
+    },
+    "apps_none": {
+        "ru": "Активных откликов нет. Добавить: /add Компания; Должность",
+        "uk": "Активних відгуків немає. Додати: /add Компанія; Посада",
+        "de": "Keine offenen Bewerbungen. Hinzufügen: /add Firma; Stelle",
+        "en": "No active applications. Add one: /add Company; Position",
+    },
+    "apps_more": {
+        "ru": "Показал последние {shown} из {total}. Остальные на сайте.",
+        "uk": "Показав останні {shown} з {total}. Решта на сайті.",
+        "de": "Die letzten {shown} von {total}. Der Rest ist auf der Website.",
+        "en": "Showing the latest {shown} of {total}. The rest are on the website.",
+    },
+    "app_undo": {"ru": "↩ Отменить", "uk": "↩ Скасувати", "de": "↩ Rückgängig", "en": "↩ Undo"},
+    "app_changed": {
+        "ru": "Статус: {status}",
+        "uk": "Статус: {status}",
+        "de": "Status: {status}",
+        "en": "Status: {status}",
+    },
+    "app_gone": {
+        "ru": "Этого отклика больше нет.",
+        "uk": "Цього відгуку більше немає.",
+        "de": "Diese Bewerbung gibt es nicht mehr.",
+        "en": "This application no longer exists.",
+    },
 }
 
 
