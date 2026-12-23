@@ -2,6 +2,8 @@
 
 Job-search assistant for the German market (any profession): collects vacancies from user-selected sources, scores fit against the user's Lebenslauf, drafts a cover letter and a truthful CV adaptation, and lets the user apply in one click via Telegram bot or website.
 
+It also tracks every application, sent through the app or not: statuses, funnel, pay and response statistics, reminders, Excel export, and a separate list for freelance bids.
+
 - Product: [docs/PRODUCT.md](docs/PRODUCT.md)
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Collaboration rules: [CLAUDE.md](CLAUDE.md)

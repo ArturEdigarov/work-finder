@@ -1,6 +1,6 @@
 # ARCHITECTURE — work-service
 
-> Статус: согласовано 2026-10-18. Продуктовые требования — в [PRODUCT.md](PRODUCT.md). Существенные решения дополнительно фиксируются как ADR в `docs/decisions/`.
+> Статус: согласовано 2026-10-18, §8c добавлен 2026-12-23. Продуктовые требования — в [PRODUCT.md](PRODUCT.md). Существенные решения дополнительно фиксируются как ADR в `docs/decisions/`.
 
 ## 1. Стек
 
@@ -18,6 +18,8 @@
 | Язык текста | lingua-py | офлайн-определение языка |
 | LLM | `LLMProvider` → `ClaudeCodeSubscriptionProvider` (сейчас), `AnthropicApiProvider` (позже) | см. §5 |
 | Frontend | Next.js (App Router) + TypeScript, openapi-typescript + openapi-fetch, next-intl | типизированный клиент API из OpenAPI |
+| 3D-введение | three.js + @react-three/fiber | одна сцена, загружается только при показе введения |
+| Excel | openpyxl | экспорт откликов |
 | Инструменты | uv, ruff, mypy, pytest (Python); pnpm, eslint, prettier (TS) | |
 | Инфра | Docker Compose; Mac → VPS Hetzner (ЕС) | одинаковое окружение |
 
@@ -93,6 +95,8 @@ work-service/
 | `Vacancy` | общий пул: source_id, external_id, url, title, company, location, geo, salary, language, text, content_hash, posted_at |
 | `Match` | user_id, vacancy_id, status, prefilter_result, keyword_score, chance_pct, explanation, matches, gaps, missing_info |
 | `ApplicationPackage` | match_id, letter, cv_variant, diff, language, pdf files, apply_url / mailto |
+| `Application` | user_id, kind (job/freelance), status, даты, оплата, fit; компания, должность, ссылка, контакт, заметки, текст вакансии и детали оценки — encrypted |
+| `ApplicationEvent` | application_id, статус, время: история для воронки и сроков |
 | `LlmUsage` | user_id, kind (parse/score/draft), date, count |
 | `LlmState` | provider, paused_until, notified_at |
 | `AuditLog` | user_id, action, at (для GDPR и отладки) |
@@ -193,9 +197,9 @@ class JobSource(Protocol):
 
 **Визуальная система «Bewerbungsmappe».** Образы из мира соискателя в Германии: лист A4, текстовыделитель на совпадениях, чернильный штамп с процентом, регистры папки Leitz как вкладки.
 - Токены — `frontend/src/app/globals.css` (`--paper`, `--sheet`, `--graphite`, `--ink` королевский синий, `--marker` жёлтый, `--danger`, `--ok`; тёмная тема через `prefers-color-scheme`). Шрифты — Fira Sans / Fira Sans Extra Condensed (кириллица для RU/UK).
-- Единственная «громкая» анимация — `HeroSheet` на входе/регистрации (маркер → пробел → штамп); `prefers-reduced-motion` показывает финальное состояние. Остальное движение — только в ответ на действия (подтверждения, Telegram-связка).
+- «Громких» анимаций две: `HeroSheet` на входе/регистрации (маркер → пробел → штамп) и 3D-папка во введении (`components/intro`). При `prefers-reduced-motion` первая показывает финальное состояние, вторая заменяется обычными листами. Остальное движение — только в ответ на действия (подтверждения, Telegram-связка).
 - Тексты — от лица пользователя, кнопки называют действие; ошибки объясняют, что сделать.
-- **Страница «Профиль»** (`/profile`, главная после входа): факты как табличный Lebenslauf на листе (даты слева), навыки/языки/права — чипы; правка на месте, добавление в чип-группы; справа — файл CV (drag & drop), статус разбора с опросом раз в 3 с, вопросы с жёлтой полосой маркера. Записи, сделанные пользователем, отмечены маркером.
+- **Страница «Профиль»** (`/profile`): факты как табличный Lebenslauf на листе (даты слева), навыки/языки/права — чипы; правка на месте, добавление в чип-группы; справа — файл CV (drag & drop), статус разбора с опросом раз в 3 с, вопросы с жёлтой полосой маркера. Записи, сделанные пользователем, отмечены маркером.
 - Превью-сборка рядом с `pnpm dev`: `NEXT_DIST_DIR=.next-preview pnpm build && NEXT_DIST_DIR=.next-preview pnpm start -p 3100` (не ломает `.next` dev-сервера).
 
 ## 8a. Профиль (фаза 2) — решения 2026-10-20
@@ -217,6 +221,17 @@ class JobSource(Protocol):
 - `LLMAwareRetry` (`app/workers/retry.py`): `LLMDeferred` → повтор ровно в `retry_at` без лимита попыток; `LLMUnavailable`/сетевые ошибки → 1, 2, 4… 32 мин, до 6 попыток; `LLMInvalidOutput`, `LLMForbidden`, прочее → `failed` (не тратим лимиты).
 - Задача ставится в очередь **после** коммита данных, которые ей нужны (другое соединение).
 - Задачи тонкие: id → сервис из `domain` → commit.
+
+## 8c. Отклики — решения 2026-12-23
+- **Главная после входа — `/applications`**, статистика — `/stats`. Работа и фриланс: одна таблица `applications`, поле `kind`, разные воронки (`PIPELINE` в `domain/applications.py`).
+- **История статусов** — `application_events`; воронка считает самый дальний достигнутый этап, а не текущий статус. Отмена возвращает снимок `undo` и действует на последнее изменение.
+- **Статистика** (`domain/application_stats.py`): сохранённые не считаются, отказ = ответ, годовая оплата пересчитывается в месяц, для вилки берётся середина, валюты и типы оплаты раздельно.
+- **Поиск и поиск дублей компании** идут после расшифровки: названия зашифрованы, в SQL их не сравнить.
+- **Оценка совпадения** (`domain/scoring.py`, промпт `fit_score`, вид `score`): задача `score_application`, только через `LLMGate`. Запрос ручной, поэтому вместо префильтра проверяются готовый профиль и длина текста (от 150 символов). Факты типа `personal` в промпт не попадают, совпадения без существующего `fact_id` отбрасываются.
+- **Excel** (`domain/applications_export.py`): текст пользователя пишется строкой и никогда не становится формулой.
+- **Бот:** `/add`, `/bid`, `/applications`, `/today`, кнопки статусов и отмены. Периодическая задача `daily_reminders` (раз в 30 мин) шлёт не больше одного сообщения в день, с 9 до 21 по Берлину.
+- **Связь с `Match` (фаза 4+):** «Откликнуться» на найденной вакансии будет создавать `Application`.
+- **3D-сцена** подгружается отдельным чанком. Показ введения и подсказок хранится в `localStorage`, `?intro=1` открывает введение снова.
 
 ## 9. Безопасность и GDPR
 
@@ -243,6 +258,7 @@ class JobSource(Protocol):
 | 0 | Фундамент: репо, compose, Postgres, миграции, auth, согласия, шифрование, CI | M | пустой работающий каркас |
 | 1 | LLM-слой: провайдеры, `LLMGate`, fake-провайдер, промпты | M | безопасные вызовы Claude с лимитами |
 | 2 | Профиль: загрузка CV, разбор, правка, вопросы по пробелам | M | структурированный профиль |
+| 2a | Отклики: список, воронка, статистика, Excel, фриланс, оценка совпадения, бот, введение | L | видно все отклики и следующий шаг |
 | 3 | Источники: ручная вставка, Telegram, Bundesagentur, StepStone, Indeed; normalize/dedupe/geo | L | поток вакансий |
 | 4 | Префильтр + оценка | M | `Match` с шансом и объяснением |
 | 5 | Бот и сайт: карточки, кнопки, настройки | L | основные флоу |
