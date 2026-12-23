@@ -1,7 +1,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
@@ -167,10 +167,16 @@ class ApplicationIn(ApplicationFields):
 class ApplicationUpdateIn(ApplicationFields):
     """Only the fields that are sent change."""
 
-    company: Name = ""
-    title: Name = ""
-    currency: Currency = "EUR"
-    pay_period: PayPeriod = "month"
+    company: Name | None = None
+    title: Name | None = None
+    currency: Currency | None = None
+    pay_period: PayPeriod | None = None
+
+    def changes(self) -> dict[str, Any]:
+        """Sent fields; null clears a detail but is ignored where a value is required."""
+        required = {"company", "title", "currency", "pay_period"}
+        sent = self.model_dump(exclude_unset=True)
+        return {k: v for k, v in sent.items() if v is not None or k not in required}
 
 
 class StatusIn(BaseModel):

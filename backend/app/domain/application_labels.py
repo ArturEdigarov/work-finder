@@ -17,7 +17,7 @@ LABELS: Labels = {
     "status.offer": ("Angebot", "Offer", "Оффер", "Офер"),
     "status.accepted": ("Zugesagt", "Accepted", "Принял", "Прийняв"),
     "status.rejected": ("Absage", "Rejected", "Отказ", "Відмова"),
-    "status.withdrawn": ("Zurückgezogen", "Withdrawn", "Отозвал", "Відкликав"),
+    "status.withdrawn": ("Geschlossen", "Closed", "Закрыто", "Закрито"),
     "freelance.applied": ("Angebot gesendet", "Proposal sent", "Заявка", "Заявка"),
     "freelance.interview": ("Call", "Call", "Созвон", "Дзвінок"),
     "freelance.accepted": ("Vertrag", "Contract", "Контракт", "Контракт"),

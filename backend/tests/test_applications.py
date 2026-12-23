@@ -61,6 +61,8 @@ async def test_edit_changes_only_sent_fields(client: AsyncClient) -> None:
 
     cleared = await client.patch(f"/applications/{app['id']}", json={"notes": None})
     assert cleared.json()["notes"] is None
+    kept = await client.patch(f"/applications/{app['id']}", json={"company": None})
+    assert kept.json()["company"] == "Nordlicht GmbH"
 
 
 @pytest.mark.parametrize(

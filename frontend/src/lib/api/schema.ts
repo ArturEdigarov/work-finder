@@ -284,6 +284,185 @@ export interface paths {
         patch: operations["update_fact_profile_facts__fact_id__patch"];
         trace?: never;
     };
+    "/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Applications */
+        get: operations["list_applications_applications_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_applications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stats */
+        get: operations["stats_applications_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Goal */
+        put: operations["set_goal_applications_goal_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/same-company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Same Company
+         * @description Earlier applications to this employer. POST keeps the name out of access logs.
+         */
+        post: operations["same_company_applications_same_company_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Xlsx */
+        get: operations["export_xlsx_applications_export_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{application_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get One */
+        get: operations["get_one_applications__application_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["delete_applications__application_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["update_applications__application_id__patch"];
+        trace?: never;
+    };
+    "/applications/{application_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Status */
+        post: operations["set_status_applications__application_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{application_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo */
+        post: operations["undo_applications__application_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{application_id}/followed-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Followed Up */
+        post: operations["followed_up_applications__application_id__followed_up_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{application_id}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Score
+         * @description Compare the vacancy text with the profile. Costs one `score` call.
+         */
+        post: operations["score_applications__application_id__score_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -310,6 +489,332 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ApplicationDetailOut */
+        ApplicationDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "job" | "freelance";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "applied" | "viewed" | "replied" | "interview" | "offer" | "accepted" | "rejected" | "withdrawn";
+            /** Company */
+            company: string;
+            /** Title */
+            title: string;
+            /** Location */
+            location: string | null;
+            /** Url */
+            url: string | null;
+            /** Source */
+            source: string | null;
+            /** Job Type */
+            job_type: ("full_time" | "part_time" | "student" | "minijob" | "internship" | "freelance") | null;
+            /** Cv Version */
+            cv_version: string | null;
+            /** Applied On */
+            applied_on: string | null;
+            /** Pay Min */
+            pay_min: number | null;
+            /** Pay Max */
+            pay_max: number | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Pay Period
+             * @enum {string}
+             */
+            pay_period: "hour" | "month" | "year" | "project";
+            /** Fit Pct */
+            fit_pct: number | null;
+            /** Fit Source */
+            fit_source: ("manual" | "llm") | null;
+            /** Fit Status */
+            fit_status: ("queued" | "scoring" | "ready" | "failed" | "unavailable") | null;
+            /** Next Step */
+            next_step: string | null;
+            /** Next Step On */
+            next_step_on: string | null;
+            todo: components["schemas"]["TodoOut"] | null;
+            /** Can Undo */
+            can_undo: boolean;
+            /** Connects */
+            connects: number | null;
+            /** Client Rating */
+            client_rating: number | null;
+            /** Competitors */
+            competitors: number | null;
+            /** Earned */
+            earned: number | null;
+            /** Contact */
+            contact: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Vacancy Text */
+            vacancy_text: string | null;
+            fit_details: components["schemas"]["FitDetailsOut"] | null;
+            /** Events */
+            events: components["schemas"]["ApplicationEventOut"][];
+        };
+        /** ApplicationEventOut */
+        ApplicationEventOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "applied" | "viewed" | "replied" | "interview" | "offer" | "accepted" | "rejected" | "withdrawn";
+            /**
+             * Happened On
+             * Format: date
+             */
+            happened_on: string;
+        };
+        /** ApplicationIn */
+        ApplicationIn: {
+            /** Location */
+            location?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Job Type */
+            job_type?: ("full_time" | "part_time" | "student" | "minijob" | "internship" | "freelance") | null;
+            /** Cv Version */
+            cv_version?: string | null;
+            /** Contact */
+            contact?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Vacancy Text */
+            vacancy_text?: string | null;
+            /** Next Step */
+            next_step?: string | null;
+            /** Next Step On */
+            next_step_on?: string | null;
+            /** Applied On */
+            applied_on?: string | null;
+            /** Pay Min */
+            pay_min?: number | string | null;
+            /** Pay Max */
+            pay_max?: number | string | null;
+            /** Fit Pct */
+            fit_pct?: number | null;
+            /** Connects */
+            connects?: number | null;
+            /** Client Rating */
+            client_rating?: number | string | null;
+            /** Competitors */
+            competitors?: number | null;
+            /** Earned */
+            earned?: number | string | null;
+            /**
+             * Kind
+             * @default job
+             * @enum {string}
+             */
+            kind: "job" | "freelance";
+            /** Company */
+            company: string;
+            /** Title */
+            title: string;
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency: string;
+            /**
+             * Pay Period
+             * @default month
+             * @enum {string}
+             */
+            pay_period: "hour" | "month" | "year" | "project";
+            /**
+             * Status
+             * @default applied
+             * @enum {string}
+             */
+            status: "saved" | "applied" | "viewed" | "replied" | "interview" | "offer" | "accepted" | "rejected" | "withdrawn";
+            /** Status On */
+            status_on?: string | null;
+        };
+        /** ApplicationOut */
+        ApplicationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "job" | "freelance";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "applied" | "viewed" | "replied" | "interview" | "offer" | "accepted" | "rejected" | "withdrawn";
+            /** Company */
+            company: string;
+            /** Title */
+            title: string;
+            /** Location */
+            location: string | null;
+            /** Url */
+            url: string | null;
+            /** Source */
+            source: string | null;
+            /** Job Type */
+            job_type: ("full_time" | "part_time" | "student" | "minijob" | "internship" | "freelance") | null;
+            /** Cv Version */
+            cv_version: string | null;
+            /** Applied On */
+            applied_on: string | null;
+            /** Pay Min */
+            pay_min: number | null;
+            /** Pay Max */
+            pay_max: number | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Pay Period
+             * @enum {string}
+             */
+            pay_period: "hour" | "month" | "year" | "project";
+            /** Fit Pct */
+            fit_pct: number | null;
+            /** Fit Source */
+            fit_source: ("manual" | "llm") | null;
+            /** Fit Status */
+            fit_status: ("queued" | "scoring" | "ready" | "failed" | "unavailable") | null;
+            /** Next Step */
+            next_step: string | null;
+            /** Next Step On */
+            next_step_on: string | null;
+            todo: components["schemas"]["TodoOut"] | null;
+            /** Can Undo */
+            can_undo: boolean;
+            /** Connects */
+            connects: number | null;
+            /** Client Rating */
+            client_rating: number | null;
+            /** Competitors */
+            competitors: number | null;
+            /** Earned */
+            earned: number | null;
+        };
+        /** ApplicationStatsOut */
+        ApplicationStatsOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "job" | "freelance";
+            /** Applied */
+            applied: number;
+            /** Saved */
+            saved: number;
+            /** Waiting */
+            waiting: number;
+            /** Rejected */
+            rejected: number;
+            /** Withdrawn */
+            withdrawn: number;
+            /** Enough Data */
+            enough_data: boolean;
+            /** Funnel */
+            funnel: components["schemas"]["StageOut"][];
+            /** Pay */
+            pay: components["schemas"]["PayGroupOut"][];
+            /** Pay Known */
+            pay_known: number;
+            /** Fit Average */
+            fit_average: number | null;
+            /** Fit Known */
+            fit_known: number;
+            /** Response Rate */
+            response_rate: number | null;
+            /** Response Days */
+            response_days: number | null;
+            /** By Source */
+            by_source: components["schemas"]["GroupOut"][];
+            /** By Job Type */
+            by_job_type: components["schemas"]["GroupOut"][];
+            /** By Cv Version */
+            by_cv_version: components["schemas"]["GroupOut"][];
+            /** Weeks */
+            weeks: components["schemas"]["WeekOut"][];
+            /** Weekly Goal */
+            weekly_goal: number;
+            /** Sent This Week */
+            sent_this_week: number;
+            /** Connects Spent */
+            connects_spent: number;
+            /** Connects Per Reply */
+            connects_per_reply: number | null;
+            /** Win Rate */
+            win_rate: number | null;
+            /** Earned */
+            earned: components["schemas"]["MoneyOut"][];
+        };
+        /**
+         * ApplicationUpdateIn
+         * @description Only the fields that are sent change.
+         */
+        ApplicationUpdateIn: {
+            /** Location */
+            location?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Job Type */
+            job_type?: ("full_time" | "part_time" | "student" | "minijob" | "internship" | "freelance") | null;
+            /** Cv Version */
+            cv_version?: string | null;
+            /** Contact */
+            contact?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Vacancy Text */
+            vacancy_text?: string | null;
+            /** Next Step */
+            next_step?: string | null;
+            /** Next Step On */
+            next_step_on?: string | null;
+            /** Applied On */
+            applied_on?: string | null;
+            /** Pay Min */
+            pay_min?: number | string | null;
+            /** Pay Max */
+            pay_max?: number | string | null;
+            /** Fit Pct */
+            fit_pct?: number | null;
+            /** Connects */
+            connects?: number | null;
+            /** Client Rating */
+            client_rating?: number | string | null;
+            /** Competitors */
+            competitors?: number | null;
+            /** Earned */
+            earned?: number | string | null;
+            /** Company */
+            company?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Pay Period */
+            pay_period?: ("hour" | "month" | "year" | "project") | null;
+        };
         /** Body_upload_cv_documents_cv_post */
         Body_upload_cv_documents_cv_post: {
             /**
@@ -317,6 +822,11 @@ export interface components {
              * @description Lebenslauf as PDF or DOCX, max 5 MB
              */
             file: string;
+        };
+        /** CompanyIn */
+        CompanyIn: {
+            /** Company */
+            company: string;
         };
         /** ConsentInfoOut */
         ConsentInfoOut: {
@@ -389,6 +899,33 @@ export interface components {
                 [key: string]: string | string[] | null;
             };
         };
+        /** FitDetailsOut */
+        FitDetailsOut: {
+            /** Explanation */
+            explanation: string;
+            /** Matches */
+            matches: string[];
+            /** Gaps */
+            gaps: string[];
+            /** Missing Info */
+            missing_info: string[];
+        };
+        /** GoalIn */
+        GoalIn: {
+            /** Weekly Goal */
+            weekly_goal: number;
+        };
+        /** GroupOut */
+        GroupOut: {
+            /** Name */
+            name: string | null;
+            /** Applied */
+            applied: number;
+            /** Replied */
+            replied: number;
+            /** Interviews */
+            interviews: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -431,6 +968,29 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MoneyOut */
+        MoneyOut: {
+            /** Currency */
+            currency: string;
+            /** Amount */
+            amount: number;
+        };
+        /** PayGroupOut */
+        PayGroupOut: {
+            /** Currency */
+            currency: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "month" | "hour" | "project";
+            /** Average */
+            average: number;
+            /** Median */
+            median: number;
+            /** Count */
+            count: number;
         };
         /** ProfileOut */
         ProfileOut: {
@@ -482,12 +1042,44 @@ export interface components {
              */
             locale: "de" | "en" | "ru" | "uk";
         };
+        /** StageOut */
+        StageOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "applied" | "viewed" | "replied" | "interview" | "offer" | "accepted" | "rejected" | "withdrawn";
+            /** Count */
+            count: number;
+            /** Rate */
+            rate: number | null;
+        };
+        /** StatusIn */
+        StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "applied" | "viewed" | "replied" | "interview" | "offer" | "accepted" | "rejected" | "withdrawn";
+            /** On */
+            on?: string | null;
+        };
         /** TelegramLinkOut */
         TelegramLinkOut: {
             /** Url */
             url: string;
             /** Expires In Minutes */
             expires_in_minutes: number;
+        };
+        /** TodoOut */
+        TodoOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "decide" | "prepare" | "answer" | "step" | "follow_up" | "stale";
+            /** Days */
+            days: number | null;
         };
         /** UpdateMeIn */
         UpdateMeIn: {
@@ -530,6 +1122,16 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeekOut */
+        WeekOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Count */
+            count: number;
         };
     };
     responses: never;
@@ -1069,6 +1671,408 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_applications_applications_get: {
+        parameters: {
+            query?: {
+                kind?: ("job" | "freelance") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_applications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stats_applications_stats_get: {
+        parameters: {
+            query?: {
+                kind?: "job" | "freelance";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_goal_applications_goal_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    same_company_applications_same_company_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_xlsx_applications_export_xlsx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+        };
+    };
+    get_one_applications__application_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_applications__application_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_applications__application_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_applications__application_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_applications__application_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    followed_up_applications__application_id__followed_up_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    score_applications__application_id__score_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
                 };
             };
             /** @description Validation Error */

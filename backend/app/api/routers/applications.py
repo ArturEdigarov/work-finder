@@ -108,9 +108,7 @@ async def update(
     application_id: uuid.UUID, body: ApplicationUpdateIn, user: CurrentUser, db: DbSession
 ) -> ApplicationDetailOut:
     async with _domain_errors():
-        app = await applications.update_application(
-            db, user.id, application_id, body.model_dump(exclude_unset=True)
-        )
+        app = await applications.update_application(db, user.id, application_id, body.changes())
     await db.commit()
     return application_detail_out(app)
 
