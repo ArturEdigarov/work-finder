@@ -3,17 +3,22 @@
 import uuid
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 import structlog
 from aiogram import Bot
-from sqlalchemy import select
+from aiogram.exceptions import TelegramAPIError
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.bot.applications import today_text
 from app.bot.questions import question_message
 from app.bot.texts import t
 from app.core.config import Settings, get_settings
 from app.db.models import Role, User
 from app.domain import profile as profile_domain
+from app.domain.applications import list_applications, todo_list
 
 log = structlog.get_logger()
 
@@ -81,3 +86,52 @@ async def notify_profile_ready(
     finally:
         await bot.session.close()
     log.info("profile_ready_notified", user_id=str(user_id), questions=len(open_qs))
+
+
+REMINDER_HOURS = range(9, 21)  # Europe/Berlin; never at night
+
+
+async def send_daily_reminders(
+    session_factory: SessionFactory,
+    settings: Settings | None = None,
+    now: datetime | None = None,
+) -> int:
+    """The "today" list, once a day per linked user, only when there is something to do."""
+    settings = settings or get_settings()
+    token = settings.telegram_bot_token
+    if token is None or not token.get_secret_value():
+        return 0
+    local = (now or datetime.now(UTC)).astimezone(ZoneInfo(settings.timezone))
+    if local.hour not in REMINDER_HOURS:
+        return 0
+    day = local.date()
+    async with session_factory() as db:
+        due = or_(User.reminded_on.is_(None), User.reminded_on < day)
+        users = await db.scalars(select(User.id).where(User.telegram_chat_id.is_not(None), due))
+        user_ids = list(users)
+
+    sent = 0
+    bot = Bot(token.get_secret_value())
+    try:
+        for user_id in user_ids:
+            async with session_factory() as db:
+                user = await db.get(User, user_id)
+                if user is None or user.telegram_chat_id is None:
+                    continue
+                todos = todo_list(await list_applications(db, user_id), day)
+                if not todos:
+                    continue
+                try:
+                    await bot.send_message(user.telegram_chat_id, today_text(todos, user.locale))
+                except TelegramAPIError:
+                    # E.g. the user blocked the bot: others still get their list.
+                    log.warning("reminder_failed", user_id=str(user_id))
+                    continue
+                user.reminded_on = day
+                await db.commit()
+                sent += 1
+    finally:
+        await bot.session.close()
+    if sent:
+        log.info("reminders_sent", users=sent)
+    return sent
