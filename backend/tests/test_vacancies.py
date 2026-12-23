@@ -208,6 +208,19 @@ async def test_auto_scoring_stays_within_the_daily_share(
     assert await vacancies.pick_for_scoring(db, env.gate, user.id) == []
 
 
+async def test_auto_scoring_needs_the_users_skills(client: AsyncClient, db: AsyncSession) -> None:
+    await ready_profile(client, db)  # knows HACCP and Warenwirtschaft
+    for name in ("Grillen", "Backen", "Patisserie"):
+        await client.post("/profile/facts", json={"type": "skill", "value": {"name": name}})
+    await save(client)
+    source = FakeSource(raw("1"), raw("2"))
+    source.texts["2"] = "Wir suchen einen Koch für unser Team, gern mit HACCP. " * 4
+    await run(db, source)
+    [chosen] = await vacancies.pick_for_scoring(db, Env(db).gate, (await owner(db)).id)
+    match = await db.get(Match, chosen)
+    assert match is not None and match.vacancy.external_id == "1"
+
+
 async def test_take_creates_an_application(client: AsyncClient, db: AsyncSession) -> None:
     await ready_profile(client, db)
     await client.post("/applications", json={"company": "Firma 1 GmbH", "title": "Beikoch"})

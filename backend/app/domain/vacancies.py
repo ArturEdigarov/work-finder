@@ -50,6 +50,9 @@ MAX_LISTED = 200
 
 MIN_SCORED_CHARS = 150
 MIN_AUTO_SCORE = 30  # below this the words hardly overlap: not worth an LLM call
+# "Software Developer" in the title alone is not a sign: with enough skills in the profile,
+# at least this many must be in the text. Short profiles are not held back.
+MIN_AUTO_SKILLS, ENOUGH_SKILLS = 2, 5
 AUTO_SHARE = 0.7  # of the daily cap; the rest stays for requests made by hand
 
 SOURCE_LABELS = {"arbeitsagentur": "Arbeitsagentur"}
@@ -472,11 +475,14 @@ async def pick_for_scoring(db: AsyncSession, gate: LLMGate, user_id: uuid.UUID) 
         )
     )
     free = int(usage.cap * AUTO_SHARE) - usage.used - (waiting or 0)
+    known = skill_names(_skills(await get_profile(db, user_id)))
+    needed = MIN_AUTO_SKILLS if len(known) >= ENOUGH_SKILLS else 0
     best = [
         m
         for m in (await list_matches(db, user_id)).new
         if m.fit_status is None
         and m.keyword_score >= MIN_AUTO_SCORE
+        and len(m.skills) >= needed
         and len(m.vacancy.text or "") >= MIN_SCORED_CHARS
     ]
     chosen = best[: max(free, 0)]
