@@ -178,6 +178,7 @@ async def unlink_telegram(db: AsyncSession, user: User) -> None:
 
 async def export_user_data(db: AsyncSession, user: User) -> dict[str, Any]:
     """GDPR Art. 15/20: everything we store about the user, in readable form."""
+    from app.domain.applications import export_applications
     from app.domain.documents import export_documents  # these modules import this one
     from app.domain.profile import export_profile
 
@@ -193,6 +194,7 @@ async def export_user_data(db: AsyncSession, user: User) -> dict[str, Any]:
             "role": user.role,
             "locale": user.locale,
             "telegram_linked": user.telegram_chat_id is not None,
+            "weekly_goal": user.weekly_goal,
             "created_at": user.created_at.isoformat(),
         },
         "consents": [
@@ -206,6 +208,7 @@ async def export_user_data(db: AsyncSession, user: User) -> dict[str, Any]:
         "llm_usage": [{"day": u.day.isoformat(), "kind": u.kind, "count": u.count} for u in usage],
         "documents": await export_documents(db, user.id),
         "profile": await export_profile(db, user.id),
+        "applications": await export_applications(db, user.id),
     }
 
 
