@@ -128,7 +128,17 @@
     "not_applied_yet": "This has not been sent yet.",
     "nothing_to_undo": "There is nothing to undo.",
     "too_many_applications": "The limit is 5000 entries.",
-    "vacancy_text_too_short": "Paste the whole text, at least 150 characters."
+    "vacancy_text_too_short": "Paste the whole text, at least 150 characters.",
+    "roles_required": "Enter at least one position.",
+    "location_required": "Enter a place or choose remote work.",
+    "search_not_set_up": "Set up the search first.",
+    "vacancy_not_found": "This vacancy is gone. Reload the page.",
+    "vacancy_already_taken": "This vacancy is already in your applications.",
+    "source_unavailable": "Arbeitsagentur is not responding. The search will try again by itself.",
+    "source_changed": "Arbeitsagentur changed its interface. The search needs an update.",
+    "location_unknown": "Arbeitsagentur does not know this place. Try the postcode.",
+    "search_failed": "The search stopped. Try again.",
+    "worker_silent": "The search does not start. Check that “make worker” is running."
   },
   "nav": {
     "applications": "Applications",
@@ -136,7 +146,8 @@
     "intro": "Introduction",
     "profile": "Profile",
     "account": "Account",
-    "label": "Main navigation"
+    "label": "Main navigation",
+    "vacancies": "Vacancies"
   },
   "profile": {
     "title": "Your profile",
@@ -462,6 +473,83 @@
     "export": "Everything as an Excel file: jobs, freelance and statistics.",
     "next": "Next",
     "skip": "Skip",
-    "done": "Got it"
+    "done": "Got it",
+    "vacancies": "Here work-finder looks for vacancies that match your CV."
+  },
+  "vacancies": {
+    "title": "Vacancies for you",
+    "setUp": "Edit search",
+    "searchNow": "Search now",
+    "searching": "Searching…",
+    "searchingHint": "This usually takes a minute or two: the search is gentle on the site.",
+    "lastSearch": "Last search: {when}. Source: Arbeitsagentur.",
+    "paused": "Automatic search is off.",
+    "listLabel": "List",
+    "lists": {
+      "new": "Matching",
+      "skipped": "Skipped",
+      "filtered": "Filtered out"
+    },
+    "empty": {
+      "new": "Nothing suitable yet. Widen the radius or add more job titles.",
+      "skipped": "You have not skipped anything.",
+      "filtered": "Nothing was filtered out."
+    },
+    "more": "Show more ({count})",
+    "unknownCompany": "Company not stated",
+    "homeOffice": "Remote possible",
+    "posted": "posted {date}",
+    "payUnknown": "Pay: ?",
+    "words": "From your profile",
+    "fit": "{pct}% fit",
+    "appliedBefore": "You already applied here",
+    "applied": "I applied",
+    "save": "Save",
+    "skip": "Skip",
+    "restore": "Restore",
+    "openSite": "Open and apply",
+    "noText": "The text will be loaded with the next search.",
+    "textTitle": "Description",
+    "score": "Check the fit",
+    "scoreHint": "Claude compares the vacancy with your profile. It uses one of today's scores and is an estimate, not a guarantee.",
+    "toastApplied": "Added to your applications: {title}",
+    "toastSaved": "Saved in your applications: {title}",
+    "toastSkipped": "Skipped: {title}",
+    "reasons": {
+      "excluded_word": "Excluded word in the title",
+      "too_far": "Too far away",
+      "job_type": "Other type of work",
+      "low_pay": "Pay below your minimum",
+      "language": "Other language",
+      "off_topic": "Not what you search for",
+      "duplicate": "Duplicate"
+    },
+    "jobTypes": {
+      "full_time": "Full-time",
+      "part_time": "Part-time",
+      "student": "Working student",
+      "minijob": "Minijob",
+      "internship": "Internship or trainee",
+      "apprenticeship": "Apprenticeship",
+      "freelance": "Self-employed"
+    },
+    "form": {
+      "title": "What are you looking for?",
+      "intro": "The fields come from your profile. Check them, and work-finder will search several times a day.",
+      "roles": "Positions or skills, comma-separated",
+      "rolesHint": "In German, as written in vacancies. Several names find more, 8 at most.",
+      "location": "City or postcode",
+      "radius": "Radius, km",
+      "minPay": "Minimum gross pay per month, €",
+      "exclude": "Words that must not be in the title",
+      "excludePlaceholder": "Senior, Zeitarbeit",
+      "jobTypes": "Type of work",
+      "languages": "Language of the vacancy",
+      "anyHint": "Nothing selected means any.",
+      "remote": "Also vacancies with remote work anywhere in Germany",
+      "enabled": "Search automatically several times a day",
+      "autoScore": "Let Claude score the best ones automatically",
+      "submit": "Save and search"
+    }
   }
 }

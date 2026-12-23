@@ -11,6 +11,7 @@ import styles from "./AppHeader.module.css";
 
 const LINKS = [
   { href: "/applications", key: "applications" },
+  { href: "/vacancies", key: "vacancies" },
   { href: "/stats", key: "stats" },
   { href: "/profile", key: "profile" },
   { href: "/account", key: "account" },
@@ -36,6 +37,7 @@ export function AppHeader() {
             key={href}
             href={href}
             className={styles.link}
+            data-tip={key}
             aria-current={pathname === href ? "page" : undefined}
           >
             {t(key)}

@@ -128,7 +128,17 @@
     "not_applied_yet": "Das ist noch nicht abgeschickt.",
     "nothing_to_undo": "Es gibt nichts rückgängig zu machen.",
     "too_many_applications": "Mehr als 5000 Einträge gehen nicht.",
-    "vacancy_text_too_short": "Füge den ganzen Text ein, mindestens 150 Zeichen."
+    "vacancy_text_too_short": "Füge den ganzen Text ein, mindestens 150 Zeichen.",
+    "roles_required": "Gib mindestens eine Stelle ein.",
+    "location_required": "Gib einen Ort ein oder wähle Homeoffice.",
+    "search_not_set_up": "Richte zuerst die Suche ein.",
+    "vacancy_not_found": "Diese Stelle ist nicht mehr da. Lade die Seite neu.",
+    "vacancy_already_taken": "Diese Stelle ist schon in deinen Bewerbungen.",
+    "source_unavailable": "Die Arbeitsagentur antwortet gerade nicht. Der nächste Versuch startet automatisch.",
+    "source_changed": "Die Arbeitsagentur hat ihre Schnittstelle geändert. Die Suche muss angepasst werden.",
+    "location_unknown": "Die Arbeitsagentur kennt diesen Ort nicht. Versuche die Postleitzahl.",
+    "search_failed": "Die Suche ist abgebrochen. Versuche es noch einmal.",
+    "worker_silent": "Die Suche startet nicht. Prüfe, ob „make worker“ läuft."
   },
   "nav": {
     "applications": "Bewerbungen",
@@ -136,7 +146,8 @@
     "intro": "Einführung",
     "profile": "Profil",
     "account": "Konto",
-    "label": "Hauptnavigation"
+    "label": "Hauptnavigation",
+    "vacancies": "Stellen"
   },
   "profile": {
     "title": "Dein Profil",
@@ -462,6 +473,83 @@
     "export": "Alles als Excel-Datei: Jobs, Freelance und Statistik.",
     "next": "Weiter",
     "skip": "Überspringen",
-    "done": "Verstanden"
+    "done": "Verstanden",
+    "vacancies": "Hier sucht work-finder selbst passende Stellen zu deinem Lebenslauf."
+  },
+  "vacancies": {
+    "title": "Stellen für dich",
+    "setUp": "Suche anpassen",
+    "searchNow": "Jetzt suchen",
+    "searching": "Suche läuft …",
+    "searchingHint": "Das dauert meist ein bis zwei Minuten: Die Suche fragt langsam an.",
+    "lastSearch": "Zuletzt gesucht: {when}. Quelle: Arbeitsagentur.",
+    "paused": "Automatische Suche ist aus.",
+    "listLabel": "Liste",
+    "lists": {
+      "new": "Passend",
+      "skipped": "Übersprungen",
+      "filtered": "Aussortiert"
+    },
+    "empty": {
+      "new": "Noch nichts Passendes. Vergrößere den Umkreis oder ergänze weitere Stellenbezeichnungen.",
+      "skipped": "Du hast nichts übersprungen.",
+      "filtered": "Nichts aussortiert."
+    },
+    "more": "Mehr anzeigen ({count})",
+    "unknownCompany": "Firma nicht genannt",
+    "homeOffice": "Homeoffice möglich",
+    "posted": "vom {date}",
+    "payUnknown": "Gehalt: ?",
+    "words": "Aus deinem Profil",
+    "fit": "{pct}% Passung",
+    "appliedBefore": "Hier hast du dich schon beworben",
+    "applied": "Beworben",
+    "save": "Merken",
+    "skip": "Überspringen",
+    "restore": "Zurückholen",
+    "openSite": "Stelle öffnen und bewerben",
+    "noText": "Der Text wird bei der nächsten Suche geladen.",
+    "textTitle": "Stellenbeschreibung",
+    "score": "Passung prüfen",
+    "scoreHint": "Claude vergleicht die Stelle mit deinem Profil. Das nutzt eine der Bewertungen des Tages und ist eine Schätzung, keine Garantie.",
+    "toastApplied": "Als Bewerbung notiert: {title}",
+    "toastSaved": "In den Bewerbungen gemerkt: {title}",
+    "toastSkipped": "Übersprungen: {title}",
+    "reasons": {
+      "excluded_word": "Ausschlusswort im Titel",
+      "too_far": "Zu weit weg",
+      "job_type": "Andere Arbeitszeit",
+      "low_pay": "Gehalt unter deinem Minimum",
+      "language": "Andere Sprache",
+      "off_topic": "Passt nicht zur Suche",
+      "duplicate": "Doppelt"
+    },
+    "jobTypes": {
+      "full_time": "Vollzeit",
+      "part_time": "Teilzeit",
+      "student": "Werkstudent",
+      "minijob": "Minijob",
+      "internship": "Praktikum oder Trainee",
+      "apprenticeship": "Ausbildung",
+      "freelance": "Selbstständig"
+    },
+    "form": {
+      "title": "Was suchst du?",
+      "intro": "work-finder hat die Felder aus deinem Profil ausgefüllt. Prüfe sie, dann sucht er mehrmals am Tag.",
+      "roles": "Stellen oder Fähigkeiten, mit Komma",
+      "rolesHint": "Auf Deutsch, so wie in Anzeigen. Mehrere Bezeichnungen finden mehr, höchstens 8.",
+      "location": "Ort oder Postleitzahl",
+      "radius": "Umkreis, km",
+      "minPay": "Mindestgehalt brutto im Monat, €",
+      "exclude": "Wörter, die im Titel nicht vorkommen sollen",
+      "excludePlaceholder": "Senior, Zeitarbeit",
+      "jobTypes": "Arbeitszeit",
+      "languages": "Sprache der Anzeige",
+      "anyHint": "Nichts gewählt heißt: egal.",
+      "remote": "Auch Stellen mit Homeoffice in ganz Deutschland",
+      "enabled": "Automatisch mehrmals am Tag suchen",
+      "autoScore": "Die besten automatisch von Claude bewerten lassen",
+      "submit": "Speichern und suchen"
+    }
   }
 }

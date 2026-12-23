@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 
 import styles from "./tips.module.css";
 
-const TIPS = ["add", "today", "status", "export"] as const;
+const TIPS = ["add", "today", "status", "export", "vacancies"] as const;
 const GAP = 14;
 const MARGIN = 12;
 const BUBBLE_WIDTH = 300;

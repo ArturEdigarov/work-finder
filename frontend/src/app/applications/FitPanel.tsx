@@ -68,15 +68,25 @@ export function FitPanel({ kind, detail, pending, onScore }: Props) {
       </div>
       <p className="hint">{t("scoreHint")}</p>
       {problem && <p className="error-text">{t(`fitProblem.${problem}`)}</p>}
-      {fit && (
-        <div className={styles.fitResult}>
-          <p>{fit.explanation}</p>
-          <FitList title={t("fitMatches")} items={fit.matches} mark />
-          <FitList title={t("fitGaps")} items={fit.gaps} />
-          <FitList title={t("fitQuestions")} items={fit.missing_info} />
-        </div>
-      )}
+      {fit && <FitResult fit={fit} />}
     </section>
+  );
+}
+
+/** Claude's explanation: what matches, what is missing, what to clarify. */
+export function FitResult({
+  fit,
+}: {
+  fit: NonNullable<ApplicationDetail["fit_details"]>;
+}) {
+  const t = useTranslations("applications");
+  return (
+    <div className={styles.fitResult}>
+      <p>{fit.explanation}</p>
+      <FitList title={t("fitMatches")} items={fit.matches} mark />
+      <FitList title={t("fitGaps")} items={fit.gaps} />
+      <FitList title={t("fitQuestions")} items={fit.missing_info} />
+    </div>
   );
 }
 

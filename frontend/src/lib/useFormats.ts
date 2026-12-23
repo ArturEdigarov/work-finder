@@ -10,6 +10,8 @@ export function todayIso(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+type Pay = Pick<Application, "pay_min" | "pay_max" | "currency" | "pay_period">;
+
 export function useFormats() {
   const format = useFormatter();
   const t = useTranslations("applications");
@@ -31,7 +33,7 @@ export function useFormats() {
       });
 
     /** "3.200–3.600 €", "17 €/h"; an unknown salary is an honest "?". */
-    const pay = (app: Application) => {
+    const pay = (app: Pay) => {
       const bounds = [app.pay_min, app.pay_max].filter((p) => p !== null);
       if (bounds.length === 0) return "?";
       const [low, high] = [Math.min(...bounds), Math.max(...bounds)];
