@@ -302,3 +302,83 @@ class ApplicationStatsOut(BaseModel):
     connects_per_reply: int | None
     win_rate: int | None
     earned: list[MoneyOut]
+
+
+# --- vacancies ----------------------------------------------------------------------------
+
+Word = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+VacancyJobType = Literal[
+    "full_time", "part_time", "student", "minijob", "internship", "apprenticeship", "freelance"
+]
+FitStatusName = Literal["queued", "scoring", "ready", "failed", "unavailable"]
+
+
+class CriteriaModel(BaseModel):
+    """Fields of `pipeline.prefilter.Criteria`."""
+
+    roles: list[Word] = Field(max_length=8)
+    location: str | None = Field(None, max_length=80)
+    radius_km: int = Field(50, ge=0, le=200)
+    remote: bool = False
+    exclude: list[Word] = Field(default_factory=list, max_length=20)
+    job_types: list[VacancyJobType] = Field(default_factory=list)
+    languages: list[Literal["de", "en"]] = Field(default_factory=list)
+    min_pay: int | None = Field(None, ge=1, le=100_000)
+
+
+class SearchIn(BaseModel):
+    criteria: CriteriaModel
+    enabled: bool = True
+    auto_score: bool = True
+
+
+class SearchOut(BaseModel):
+    saved: bool  # False: `criteria` is a suggestion from the profile
+    criteria: CriteriaModel
+    enabled: bool
+    auto_score: bool
+    status: Literal["idle", "queued", "running", "failed"]
+    error: str | None
+    succeeded_at: datetime | None
+
+
+class VacancyOut(BaseModel):
+    id: uuid.UUID
+    status: Literal["new", "filtered", "skipped", "taken"]
+    reason: str | None
+    title: str
+    company: str | None
+    location: str | None
+    distance_km: int | None
+    home_office: bool | None
+    job_types: list[VacancyJobType]
+    pay_min: float | None
+    pay_max: float | None
+    pay_period: PayPeriod | None
+    posted_on: date | None
+    url: str
+    source: str
+    skills: list[str]
+    fit_pct: int | None
+    fit_status: FitStatusName | None
+    can_score: bool
+    applied_before: int  # earlier applications to this company
+
+
+class VacancyDetailOut(VacancyOut):
+    text: str | None
+    fit_details: FitDetailsOut | None
+
+
+class VacancyListsOut(BaseModel):
+    new: list[VacancyOut]
+    skipped: list[VacancyOut]
+    filtered: list[VacancyOut]
+
+
+class TakeIn(BaseModel):
+    status: Literal["saved", "applied"]
+
+
+class TakenOut(BaseModel):
+    application_id: uuid.UUID

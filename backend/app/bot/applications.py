@@ -70,12 +70,20 @@ def _money(value: Decimal) -> str:
     return f"{value:,.2f}".removesuffix(".00").replace(",", " ")
 
 
+def format_pay(
+    low: Decimal | None, high: Decimal | None, currency: str, period: str, locale: str
+) -> str | None:
+    bounds = sorted({p for p in (low, high) if p is not None})
+    if not bounds:
+        return None
+    amount = " - ".join(_money(b) for b in bounds)
+    return f"{amount} {currency} {label(f'pay_period.{period}', locale)}"
+
+
 def card_text(app: Application, locale: str) -> str:
     lines = [f"{app.company} · {app.title}", status_label(app.kind, app.status, locale)]
-    bounds = sorted({p for p in (app.pay_min, app.pay_max) if p is not None})
-    if bounds:
-        amount = " - ".join(_money(b) for b in bounds)
-        lines.append(f"{amount} {app.currency} {label(f'pay_period.{app.pay_period}', locale)}")
+    if pay := format_pay(app.pay_min, app.pay_max, app.currency, app.pay_period, locale):
+        lines.append(pay)
     if app.fit_pct is not None:
         lines.append(f"{label('column.fit_pct', locale)}: {app.fit_pct}%")
     return "\n".join(lines)

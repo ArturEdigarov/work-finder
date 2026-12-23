@@ -184,6 +184,96 @@ TEXTS: dict[str, dict[str, str]] = {
         "de": "Diese Bewerbung gibt es nicht mehr.",
         "en": "This application no longer exists.",
     },
+    "vac_not_set_up": {
+        "ru": "Сначала настрой поиск на сайте, вкладка «Вакансии».",
+        "uk": "Спочатку налаштуй пошук на сайті, вкладка «Вакансії».",
+        "de": "Richte zuerst die Suche auf der Website ein, Tab „Stellen“.",
+        "en": "Set up the search on the website first, tab “Vacancies”.",
+    },
+    "vac_none": {
+        "ru": "Новых подходящих вакансий пока нет.",
+        "uk": "Нових відповідних вакансій поки немає.",
+        "de": "Gerade keine neuen passenden Stellen.",
+        "en": "No new matching vacancies right now.",
+    },
+    "vac_more": {
+        "ru": "Показал лучшие {shown} из {total}. Остальные на сайте.",
+        "uk": "Показав найкращі {shown} з {total}. Решта на сайті.",
+        "de": "Die besten {shown} von {total}. Der Rest ist auf der Website.",
+        "en": "The best {shown} of {total}. The rest are on the website.",
+    },
+    "vac_fresh": {
+        "ru": "🔎 Новых подходящих вакансий: {count}. Лучшие: /jobs",
+        "uk": "🔎 Нових відповідних вакансій: {count}. Найкращі: /jobs",
+        "de": "🔎 Neue passende Stellen: {count}. Die besten: /jobs",
+        "en": "🔎 New matching vacancies: {count}. The best: /jobs",
+    },
+    "vac_fit": {
+        "ru": "Совпадение: {pct}%",
+        "uk": "Збіг: {pct}%",
+        "de": "Passung: {pct}%",
+        "en": "Fit: {pct}%",
+    },
+    "vac_skills": {
+        "ru": "Совпали слова: {skills}",
+        "uk": "Збіглися слова: {skills}",
+        "de": "Gleiche Begriffe: {skills}",
+        "en": "Matching words: {skills}",
+    },
+    "vac_applied": {
+        "ru": "✅ Откликнулся",
+        "uk": "✅ Відгукнувся",
+        "de": "✅ Beworben",
+        "en": "✅ Applied",
+    },
+    "vac_save": {
+        "ru": "📌 Сохранить",
+        "uk": "📌 Зберегти",
+        "de": "📌 Merken",
+        "en": "📌 Save",
+    },
+    "vac_skip": {
+        "ru": "Пропустить",
+        "uk": "Пропустити",
+        "de": "Überspringen",
+        "en": "Skip",
+    },
+    "vac_restore": {
+        "ru": "↩ Вернуть",
+        "uk": "↩ Повернути",
+        "de": "↩ Zurückholen",
+        "en": "↩ Restore",
+    },
+    "vac_done_applied": {
+        "ru": "Записал в отклики ✅",
+        "uk": "Записав у відгуки ✅",
+        "de": "Als Bewerbung notiert ✅",
+        "en": "Added to your applications ✅",
+    },
+    "vac_done_saved": {
+        "ru": "Сохранил в откликах 📌",
+        "uk": "Зберіг у відгуках 📌",
+        "de": "In den Bewerbungen gemerkt 📌",
+        "en": "Saved in your applications 📌",
+    },
+    "vac_done_skip": {
+        "ru": "Пропущено",
+        "uk": "Пропущено",
+        "de": "Übersprungen",
+        "en": "Skipped",
+    },
+    "vac_done_restore": {
+        "ru": "Вернул в список",
+        "uk": "Повернув до списку",
+        "de": "Wieder in der Liste",
+        "en": "Back in the list",
+    },
+    "vac_gone": {
+        "ru": "Этой вакансии уже нет в списке.",
+        "uk": "Цієї вакансії вже немає у списку.",
+        "de": "Diese Stelle ist nicht mehr in der Liste.",
+        "en": "This vacancy is no longer in the list.",
+    },
 }
 
 

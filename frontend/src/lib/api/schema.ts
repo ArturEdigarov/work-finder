@@ -463,6 +463,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vacancies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Vacancies */
+        get: operations["list_vacancies_vacancies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Search */
+        get: operations["get_search_vacancies_search_get"];
+        /**
+         * Save Search
+         * @description Save the criteria and search with them right away.
+         */
+        put: operations["save_search_vacancies_search_put"];
+        /** Search Now */
+        post: operations["search_now_vacancies_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies/{match_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get One */
+        get: operations["get_one_vacancies__match_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies/{match_id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip */
+        post: operations["skip_vacancies__match_id__skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies/{match_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore */
+        post: operations["restore_vacancies__match_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies/{match_id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take
+         * @description Copy the vacancy into the applications.
+         */
+        post: operations["take_vacancies__match_id__take_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies/{match_id}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Score
+         * @description Compare with the profile now. Costs one `score` call.
+         */
+        post: operations["score_vacancies__match_id__score_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -833,6 +963,34 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * CriteriaModel
+         * @description Fields of `pipeline.prefilter.Criteria`.
+         */
+        CriteriaModel: {
+            /** Roles */
+            roles: string[];
+            /** Location */
+            location?: string | null;
+            /**
+             * Radius Km
+             * @default 50
+             */
+            radius_km: number;
+            /**
+             * Remote
+             * @default false
+             */
+            remote: boolean;
+            /** Exclude */
+            exclude?: string[];
+            /** Job Types */
+            job_types?: ("full_time" | "part_time" | "student" | "minijob" | "internship" | "apprenticeship" | "freelance")[];
+            /** Languages */
+            languages?: ("de" | "en")[];
+            /** Min Pay */
+            min_pay?: number | null;
+        };
         /** DeleteMeIn */
         DeleteMeIn: {
             /** Password */
@@ -1042,6 +1200,39 @@ export interface components {
              */
             locale: "de" | "en" | "ru" | "uk";
         };
+        /** SearchIn */
+        SearchIn: {
+            criteria: components["schemas"]["CriteriaModel"];
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Auto Score
+             * @default true
+             */
+            auto_score: boolean;
+        };
+        /** SearchOut */
+        SearchOut: {
+            /** Saved */
+            saved: boolean;
+            criteria: components["schemas"]["CriteriaModel"];
+            /** Enabled */
+            enabled: boolean;
+            /** Auto Score */
+            auto_score: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idle" | "queued" | "running" | "failed";
+            /** Error */
+            error: string | null;
+            /** Succeeded At */
+            succeeded_at: string | null;
+        };
         /** StageOut */
         StageOut: {
             /**
@@ -1063,6 +1254,22 @@ export interface components {
             status: "saved" | "applied" | "viewed" | "replied" | "interview" | "offer" | "accepted" | "rejected" | "withdrawn";
             /** On */
             on?: string | null;
+        };
+        /** TakeIn */
+        TakeIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "applied";
+        };
+        /** TakenOut */
+        TakenOut: {
+            /**
+             * Application Id
+             * Format: uuid
+             */
+            application_id: string;
         };
         /** TelegramLinkOut */
         TelegramLinkOut: {
@@ -1109,6 +1316,116 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** VacancyDetailOut */
+        VacancyDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "filtered" | "skipped" | "taken";
+            /** Reason */
+            reason: string | null;
+            /** Title */
+            title: string;
+            /** Company */
+            company: string | null;
+            /** Location */
+            location: string | null;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Home Office */
+            home_office: boolean | null;
+            /** Job Types */
+            job_types: ("full_time" | "part_time" | "student" | "minijob" | "internship" | "apprenticeship" | "freelance")[];
+            /** Pay Min */
+            pay_min: number | null;
+            /** Pay Max */
+            pay_max: number | null;
+            /** Pay Period */
+            pay_period: ("hour" | "month" | "year" | "project") | null;
+            /** Posted On */
+            posted_on: string | null;
+            /** Url */
+            url: string;
+            /** Source */
+            source: string;
+            /** Skills */
+            skills: string[];
+            /** Fit Pct */
+            fit_pct: number | null;
+            /** Fit Status */
+            fit_status: ("queued" | "scoring" | "ready" | "failed" | "unavailable") | null;
+            /** Can Score */
+            can_score: boolean;
+            /** Applied Before */
+            applied_before: number;
+            /** Text */
+            text: string | null;
+            fit_details: components["schemas"]["FitDetailsOut"] | null;
+        };
+        /** VacancyListsOut */
+        VacancyListsOut: {
+            /** New */
+            new: components["schemas"]["VacancyOut"][];
+            /** Skipped */
+            skipped: components["schemas"]["VacancyOut"][];
+            /** Filtered */
+            filtered: components["schemas"]["VacancyOut"][];
+        };
+        /** VacancyOut */
+        VacancyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "filtered" | "skipped" | "taken";
+            /** Reason */
+            reason: string | null;
+            /** Title */
+            title: string;
+            /** Company */
+            company: string | null;
+            /** Location */
+            location: string | null;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Home Office */
+            home_office: boolean | null;
+            /** Job Types */
+            job_types: ("full_time" | "part_time" | "student" | "minijob" | "internship" | "apprenticeship" | "freelance")[];
+            /** Pay Min */
+            pay_min: number | null;
+            /** Pay Max */
+            pay_max: number | null;
+            /** Pay Period */
+            pay_period: ("hour" | "month" | "year" | "project") | null;
+            /** Posted On */
+            posted_on: string | null;
+            /** Url */
+            url: string;
+            /** Source */
+            source: string;
+            /** Skills */
+            skills: string[];
+            /** Fit Pct */
+            fit_pct: number | null;
+            /** Fit Status */
+            fit_status: ("queued" | "scoring" | "ready" | "failed" | "unavailable") | null;
+            /** Can Score */
+            can_score: boolean;
+            /** Applied Before */
+            applied_before: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -2073,6 +2390,258 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_vacancies_vacancies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyListsOut"];
+                };
+            };
+        };
+    };
+    get_search_vacancies_search_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+        };
+    };
+    save_search_vacancies_search_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_now_vacancies_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+        };
+    };
+    get_one_vacancies__match_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skip_vacancies__match_id__skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_vacancies__match_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_vacancies__match_id__take_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TakenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    score_vacancies__match_id__score_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyDetailOut"];
                 };
             };
             /** @description Validation Error */

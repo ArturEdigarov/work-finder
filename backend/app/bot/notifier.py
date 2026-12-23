@@ -19,6 +19,7 @@ from app.core.config import Settings, get_settings
 from app.db.models import Role, User
 from app.domain import profile as profile_domain
 from app.domain.applications import list_applications, todo_list
+from app.domain.vacancies import list_matches
 
 log = structlog.get_logger()
 
@@ -96,7 +97,8 @@ async def send_daily_reminders(
     settings: Settings | None = None,
     now: datetime | None = None,
 ) -> int:
-    """The "today" list, once a day per linked user, only when there is something to do."""
+    """The "today" list and new vacancies, once a day per linked user, only when there is
+    something to say."""
     settings = settings or get_settings()
     token = settings.telegram_bot_token
     if token is None or not token.get_secret_value():
@@ -119,10 +121,16 @@ async def send_daily_reminders(
                 if user is None or user.telegram_chat_id is None:
                     continue
                 todos = todo_list(await list_applications(db, user_id), day)
-                if not todos:
+                found = (await list_matches(db, user_id)).new
+                since = user.reminded_on
+                fresh = [m for m in found if since is None or m.created_at.date() >= since]
+                parts = [today_text(todos, user.locale)] if todos else []
+                if fresh:
+                    parts.append(t("vac_fresh", user.locale, count=len(fresh)))
+                if not parts:
                     continue
                 try:
-                    await bot.send_message(user.telegram_chat_id, today_text(todos, user.locale))
+                    await bot.send_message(user.telegram_chat_id, "\n\n".join(parts))
                 except TelegramAPIError:
                     # E.g. the user blocked the bot: others still get their list.
                     log.warning("reminder_failed", user_id=str(user_id))
