@@ -1,0 +1,119 @@
+.intro {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--graphite);
+  background: var(--paper);
+  overflow: hidden auto;
+}
+
+.intro[open] {
+  display: grid;
+  grid-template-rows: minmax(260px, 1fr) auto;
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 86%;
+  box-shadow: var(--sheet-shadow);
+  transform: rotate(-1.5deg);
+}
+
+.text {
+  padding: 8px 24px 32px;
+  display: grid;
+  gap: 24px;
+  align-content: center;
+}
+
+.text h2 {
+  font-size: clamp(2rem, 5vw, var(--step-4));
+}
+
+.text p {
+  margin-top: 14px;
+  max-width: 30rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+/* Room for the longest step, so the buttons do not move. */
+.text > div:first-child {
+  min-height: 13.5rem;
+}
+
+.dots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.dots button {
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 5px
+    no-repeat;
+  cursor: pointer;
+}
+
+.dots button[aria-current="step"] {
+  background-image: linear-gradient(var(--ink), var(--ink));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.skip {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 900px) {
+  .intro[open] {
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  /* The scene fills the window behind the text, so nothing is cut off. */
+  .stage {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .picture {
+    right: 40%;
+  }
+
+  .text {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+    padding: 48px 64px 48px 16px;
+  }
+}
