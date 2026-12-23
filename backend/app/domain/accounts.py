@@ -181,6 +181,7 @@ async def export_user_data(db: AsyncSession, user: User) -> dict[str, Any]:
     from app.domain.applications import export_applications
     from app.domain.documents import export_documents  # these modules import this one
     from app.domain.profile import export_profile
+    from app.domain.vacancies import export_search
 
     consents = (await db.scalars(select(Consent).where(Consent.user_id == user.id))).all()
     usage = (
@@ -209,6 +210,7 @@ async def export_user_data(db: AsyncSession, user: User) -> dict[str, Any]:
         "documents": await export_documents(db, user.id),
         "profile": await export_profile(db, user.id),
         "applications": await export_applications(db, user.id),
+        "vacancy_search": await export_search(db, user.id),
     }
 
 

@@ -5,14 +5,17 @@ so the API, the bot and the worker share it.
 """
 
 import uuid
+from datetime import UTC, datetime
 
+import httpx
 import structlog
 from procrastinate.exceptions import AlreadyEnqueued
 
 from app.bot.notifier import notify_profile_ready, send_daily_reminders
 from app.db.session import get_sessionmaker
-from app.domain import profile, scoring
+from app.domain import profile, scoring, vacancies
 from app.llm.gate import get_gate
+from app.sources.bundesagentur import BundesagenturSource
 from app.workers.queue import queue_app
 from app.workers.retry import llm_retry
 
@@ -53,6 +56,56 @@ async def enqueue_score(application_id: uuid.UUID) -> None:
         ).defer_async(application_id=str(application_id))
     except AlreadyEnqueued:
         pass
+
+
+@queue_app.task(name="score_match", retry=llm_retry)
+async def score_match(match_id: str) -> None:
+    await scoring.run_match_score(get_sessionmaker(), get_gate(), uuid.UUID(match_id))
+
+
+async def enqueue_match_score(match_id: uuid.UUID) -> None:
+    try:
+        await score_match.configure(
+            queueing_lock=f"score_match:{match_id}", lock=f"match:{match_id}"
+        ).defer_async(match_id=str(match_id))
+    except AlreadyEnqueued:
+        pass
+
+
+@queue_app.task(name="search_vacancies")
+async def search_vacancies(user_id: str) -> None:
+    uid = uuid.UUID(user_id)
+    async with httpx.AsyncClient(timeout=20, headers={"User-Agent": "work-service"}) as client:
+        if not await vacancies.run_search(get_sessionmaker(), BundesagenturSource(client), uid):
+            return
+    async with get_sessionmaker()() as db:
+        chosen = await vacancies.pick_for_scoring(db, get_gate(), uid)
+        await db.commit()
+    for match_id in chosen:
+        await enqueue_match_score(match_id)
+
+
+async def enqueue_search(user_id: uuid.UUID) -> None:
+    """One search at a time for the whole service (lock): sites see a single polite client."""
+    try:
+        await search_vacancies.configure(
+            queueing_lock=f"search:{user_id}", lock="vacancy_sources"
+        ).defer_async(user_id=str(user_id))
+    except AlreadyEnqueued:
+        pass
+
+
+@queue_app.periodic(cron="*/20 * * * *")
+@queue_app.task(name="scheduled_searches", queueing_lock="scheduled_searches")
+async def scheduled_searches(timestamp: int) -> None:
+    """Looks often, searches rarely: a laptop that was asleep catches up after waking."""
+    async with get_sessionmaker()() as db:
+        due = await vacancies.due_users(db, datetime.now(UTC))
+        for user_id in due:
+            await vacancies.request_search(db, user_id)
+        await db.commit()
+    for user_id in due:
+        await enqueue_search(user_id)
 
 
 @queue_app.periodic(cron="*/30 * * * *")

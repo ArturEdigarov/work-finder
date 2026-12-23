@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import (
     JSON,
     BigInteger,
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
     UniqueConstraint,
     func,
 )
@@ -317,3 +319,97 @@ class ApplicationEvent(UUIDPk, Base):
     )
 
     application: Mapped[Application] = relationship(back_populates="events")
+
+
+class SearchStatus(enum.StrEnum):
+    IDLE = "idle"
+    QUEUED = "queued"
+    RUNNING = "running"
+    FAILED = "failed"
+
+
+class VacancySearch(UUIDPk, Timestamps, Base):
+    """What the user looks for, and how the last search went. One per user."""
+
+    __tablename__ = "vacancy_searches"
+    __table_args__ = (
+        CheckConstraint("status IN ('idle', 'queued', 'running', 'failed')", name="status_valid"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
+    # Fields of `pipeline.prefilter.Criteria`.
+    criteria: Mapped[dict[str, Any]] = mapped_column(
+        "criteria_enc", EncryptedJSON("vacancy_searches.criteria")
+    )
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    auto_score: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(16), default=SearchStatus.IDLE)
+    error: Mapped[str | None] = mapped_column(String(32))
+    attempted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    succeeded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Vacancy(UUIDPk, Timestamps, Base):
+    """Shared pool of public vacancies. Nothing personal, so nothing is encrypted."""
+
+    __tablename__ = "vacancies"
+    __table_args__ = (UniqueConstraint("source", "external_id"),)
+
+    source: Mapped[str] = mapped_column(String(32))
+    external_id: Mapped[str] = mapped_column(String(80))
+    url: Mapped[str] = mapped_column(String(500))
+    title: Mapped[str] = mapped_column(String(300))
+    company: Mapped[str | None] = mapped_column(String(200))
+    occupation: Mapped[str | None] = mapped_column(String(200))
+    location: Mapped[str | None] = mapped_column(String(120))
+    points: Mapped[list[list[float]]] = mapped_column(JSON, default=list)  # [[lat, lon], …]
+    home_office: Mapped[bool | None] = mapped_column(Boolean)
+    job_types: Mapped[list[str]] = mapped_column(JSON, default=list)
+    pay_min: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    pay_max: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    pay_period: Mapped[str | None] = mapped_column(String(8))
+    posted_on: Mapped[date | None] = mapped_column(Date)
+    text: Mapped[str | None] = mapped_column(Text)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class MatchStatus(enum.StrEnum):
+    NEW = "new"
+    FILTERED = "filtered"  # did not pass the criteria, see `reason`
+    SKIPPED = "skipped"
+    TAKEN = "taken"  # moved to the applications
+
+
+class Match(UUIDPk, Timestamps, Base):
+    """One vacancy as seen by one user."""
+
+    __tablename__ = "matches"
+    __table_args__ = (
+        UniqueConstraint("user_id", "vacancy_id"),
+        CheckConstraint("status IN ('new', 'filtered', 'skipped', 'taken')", name="status_valid"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    vacancy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("vacancies.id", ondelete="CASCADE"), index=True
+    )
+    application_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("applications.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(String(16), default=MatchStatus.NEW)
+    reason: Mapped[str | None] = mapped_column(String(16))
+    keyword_score: Mapped[int] = mapped_column(Integer, default=0)
+    distance_km: Mapped[int | None] = mapped_column(Integer)
+    # Which of the user's skills the text mentions.
+    skills: Mapped[list[str]] = mapped_column(
+        "skills_enc", EncryptedJSON("matches.skills"), default=list
+    )
+    fit_pct: Mapped[int | None] = mapped_column(Integer)
+    fit_status: Mapped[str | None] = mapped_column(String(16))
+    fit_details: Mapped[dict[str, Any] | None] = mapped_column(
+        "fit_details_enc", EncryptedJSON("matches.fit_details")
+    )
+
+    vacancy: Mapped[Vacancy] = relationship(lazy="joined", innerjoin=True)

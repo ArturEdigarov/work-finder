@@ -1,4 +1,7 @@
-"""Fit score for one application: vacancy text vs. profile facts, through `LLMGate`."""
+"""Fit score: vacancy text vs. profile facts, through `LLMGate`.
+
+The same rules for an application entered by hand and for a found vacancy (`Match`).
+"""
 
 import json
 import uuid
@@ -7,7 +10,7 @@ from typing import Any
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Application, FitStatus, Profile, User
+from app.db.models import Application, FitStatus, Match, MatchStatus, Profile, User
 from app.domain.accounts import AccountError
 from app.domain.applications import get_application
 from app.domain.profile import LANGUAGE_NAMES, SessionFactory, get_profile
@@ -46,70 +49,113 @@ async def request_score(
     return app
 
 
+Scored = Application | Match
+
+
+async def _load(db: AsyncSession, model: type[Scored], item_id: uuid.UUID) -> Scored | None:
+    if model is Match:
+        return await db.get(Match, item_id)
+    return await db.get(Application, item_id)
+
+
 async def _set_status(
-    session_factory: SessionFactory, application_id: uuid.UUID, status: FitStatus
+    session_factory: SessionFactory,
+    model: type[Scored],
+    item_id: uuid.UUID,
+    status: FitStatus,
 ) -> None:
     async with session_factory() as db:
-        app = await db.get(Application, application_id)
-        if app is not None and app.fit_status is not None:
-            app.fit_status = status
+        item = await _load(db, model, item_id)
+        if item is not None and item.fit_status is not None:
+            item.fit_status = status
             await db.commit()
+
+
+def _vacancy(item: Scored) -> tuple[str, str | None]:
+    if isinstance(item, Match):
+        return item.vacancy.title, item.vacancy.text
+    return item.title, item.vacancy_text
 
 
 async def run_fit_score(
     session_factory: SessionFactory, gate: LLMGate, application_id: uuid.UUID
 ) -> bool:
-    """Called by the `score_application` task. Re-raises `LLMDeferred` / `LLMUnavailable`
-    so the queue retries later."""
+    """Called by the `score_application` task."""
+    return await _run(session_factory, gate, Application, application_id)
+
+
+async def run_match_score(
+    session_factory: SessionFactory, gate: LLMGate, match_id: uuid.UUID
+) -> bool:
+    """Called by the `score_match` task."""
     async with session_factory() as db:
-        app = await db.get(Application, application_id)
-        if app is None or app.fit_status is None or not app.vacancy_text:
-            return False  # deleted, or the user typed a number meanwhile
-        user = await db.get_one(User, app.user_id)
-        profile = await get_profile(db, app.user_id)
-        facts = _facts_for_prompt(profile) if profile else []
-        if not facts:
-            app.fit_status = FitStatus.FAILED
+        match = await db.get(Match, match_id)
+        if match is not None and match.status != MatchStatus.NEW:
+            match.fit_status = None  # skipped or taken while waiting: do not spend a call
             await db.commit()
             return False
-        text = app.vacancy_text
+    return await _run(session_factory, gate, Match, match_id)
+
+
+async def _run(
+    session_factory: SessionFactory,
+    gate: LLMGate,
+    model: type[Scored],
+    item_id: uuid.UUID,
+) -> bool:
+    """Re-raises `LLMDeferred` / `LLMUnavailable` so the queue retries later."""
+    async with session_factory() as db:
+        item = await _load(db, model, item_id)
+        if item is None or item.fit_status is None:
+            return False  # deleted, or the user typed a number meanwhile
+        title, text = _vacancy(item)
+        if not text:
+            return False
+        user = await db.get_one(User, item.user_id)
+        profile = await get_profile(db, item.user_id)
+        facts = _facts_for_prompt(profile) if profile else []
+        if not facts:
+            item.fit_status = FitStatus.FAILED
+            await db.commit()
+            return False
         req = fit_score.PROMPT.build(
-            user_id=app.user_id,
+            user_id=item.user_id,
             language=LANGUAGE_NAMES.get(user.locale, "English"),
             facts=json.dumps(facts, ensure_ascii=False),
-            title=json.dumps(app.title, ensure_ascii=False),
+            title=json.dumps(title, ensure_ascii=False),
             vacancy=text[:MAX_VACANCY_CHARS],
         )
-        app.fit_status = FitStatus.SCORING
+        item.fit_status = FitStatus.SCORING
         await db.commit()
 
     try:
         result = await gate.call(req)
     except (LLMDeferred, LLMUnavailable):
-        await _set_status(session_factory, application_id, FitStatus.QUEUED)
+        await _set_status(session_factory, model, item_id, FitStatus.QUEUED)
         raise
     except LLMForbidden:
-        await _set_status(session_factory, application_id, FitStatus.UNAVAILABLE)
+        await _set_status(session_factory, model, item_id, FitStatus.UNAVAILABLE)
         return False
     except LLMInvalidOutput:
-        await _set_status(session_factory, application_id, FitStatus.FAILED)
-        log.warning("fit_score_invalid_output", application_id=str(application_id))
+        await _set_status(session_factory, model, item_id, FitStatus.FAILED)
+        log.warning("fit_score_invalid_output", item_id=str(item_id))
         return False
 
     known = {f["id"] for f in facts}
     data = result.data
     async with session_factory() as db:
-        app = await db.get(Application, application_id)
-        if app is None or app.fit_status is None or app.vacancy_text != text:
-            log.info("fit_score_stale", application_id=str(application_id))
-            if app is not None and app.fit_status is not None:
-                app.fit_status = None
+        item = await _load(db, model, item_id)
+        if item is None or item.fit_status is None or _vacancy(item)[1] != text:
+            log.info("fit_score_stale", item_id=str(item_id))
+            if item is not None and item.fit_status is not None:
+                item.fit_status = None
                 await db.commit()
             return False
-        app.fit_pct = data.chance_pct
-        app.fit_source = "llm"
-        app.fit_status = FitStatus.READY
-        app.fit_details = {
+        item.fit_pct = data.chance_pct
+        if isinstance(item, Application):
+            item.fit_source = "llm"
+        item.fit_status = FitStatus.READY
+        item.fit_details = {
             "explanation": data.explanation,
             # A match without a real fact behind it is an invention: drop it.
             "matches": [m.requirement for m in data.matches if m.fact_id in known],
@@ -118,5 +164,5 @@ async def run_fit_score(
             "prompt_version": req.prompt_version,
         }
         await db.commit()
-    log.info("fit_scored", application_id=str(application_id), prompt_version=req.prompt_version)
+    log.info("fit_scored", item_id=str(item_id), prompt_version=req.prompt_version)
     return True
