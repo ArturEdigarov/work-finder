@@ -1,0 +1,30 @@
+.switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--sheet);
+  overflow: hidden;
+}
+
+.switch button {
+  font: inherit;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.switch button:hover {
+  color: var(--graphite);
+}
+
+.switch button:focus-visible {
+  outline-offset: -3px;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--ink-weak);
+  color: var(--ink-strong);
+}

@@ -183,6 +183,11 @@ a {
   color: var(--sheet);
 }
 
+.button-small {
+  padding: 6px 12px;
+  font-size: var(--step--1);
+}
+
 .hint {
   color: var(--muted);
   font-size: var(--step--1);
